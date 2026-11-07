@@ -8,6 +8,10 @@
     "scheme": "renewa",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.ardhen.renewa",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      },
       "icon": {
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-dark.png",

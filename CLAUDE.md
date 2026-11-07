@@ -168,7 +168,7 @@ Database rules:
 - Settings has a profile card, not an account screen. There is no email, Renewa ID, or security section, because there are no accounts. The badge reads "Local only", and "Personal Details" opens a sheet to edit the first name (`updateName` in `profile-context.tsx`).
 - Appearance options are labeled Light / Dark / Auto in the UI. "Auto" is stored as `"system"`.
 - Notifications are **local reminders only** (`expo-notifications`, no server, no push). One per active subscription at 9:00 AM the day before it renews; trials get "Your X trial ends tomorrow" wording. On by default; iOS asks permission the first time there is something to schedule. Toggle lives in Settings (`settings:reminders` in AsyncStorage). Fixed timing by decision: no per-subscription or time-of-day settings.
-- **Renewa Pro** (one-time ₱199, non-consumable) is built except the App Store connection. Free plan: up to `FREE_SUBSCRIPTION_LIMIT` (5) active subscriptions; Family Sharing (adding members) needs Pro. Nobody loses data: users above the limit keep and edit everything, existing members stay; only adding is gated (`usePro().canAddSubscription()`, `isPro`). Settings shows `PlanCard` + `FamilyPromoCard`; the paywall is the `/pro` modal (`?reason=limit|family`), with the Apple-required Restore Purchases. `PRO_ENABLED` in `constants/pro.ts` turns all of it off (everything unlocked, no Pro UI).
+- **Renewa Pro** (one-time ₱199, non-consumable) is built except the App Store connection. Free plan: up to `FREE_SUBSCRIPTION_LIMIT` (5) active subscriptions; Family Sharing (adding members) needs Pro. Nobody loses data: users above the limit keep and edit everything, existing members stay; only adding is gated (`usePro().canAddSubscription()`, `isPro`). Settings shows `PlanCard` + `FamilyPromoCard`; the paywall is the `/pro` modal (`?reason=limit|family`), with the Apple-required Restore Purchases. `PRO_ENABLED` in `constants/pro.ts` turns all of it off (everything unlocked, no Pro UI). **It is `false` for 1.0** (StoreKit not connected); set it to `true` only once `expo-iap` purchases work.
 - Purchases live only in `utils/purchases.ts`. In development builds Unlock/Restore are simulated (an Alert); in release builds they say "not available yet". Before turning Pro on in a release: implement it with StoreKit via `expo-iap` (not RevenueCat: it sends purchase data off-device), create product `renewa.pro.lifetime` in App Store Connect, sign the Paid Apps agreement, and test with an EAS dev build + sandbox account (Expo Go cannot buy). Pro state is cached in AsyncStorage `pro:unlocked`.
 
 ## Notifications (how it works)
@@ -187,12 +187,12 @@ Database rules:
 
 ## Release checklist (App Store)
 
-1. `app.json`: name ("Renewa"), splash colors and `userInterfaceStyle: "automatic"` are done. **Still needed:** a permanent `ios.bundleIdentifier` (e.g. `com.yourname.renewa`), chosen once the Apple Developer account exists.
+1. `app.json`: name ("Renewa"), splash colors and `userInterfaceStyle: "automatic"` are done. Bundle ID is `com.ardhen.renewa` (permanent, never change it) and `ITSAppUsesNonExemptEncryption: false` is set.
 2. App icon and splash: done. `assets/images/icon.png` (1024, opaque, lime gradient with a `#163300` symbol), `icon-dark.png` (1024, lime `#9EE770` symbol on transparent), `icon-tinted.png` (1024, white symbol on transparent; iOS tints it), wired in `app.json` (`ios.icon` light/dark/tinted). The native splash is plain lime `#9EE770` with no image on purpose: it flows into `components/logo-intro.tsx`, the ~3s draw-on launch animation played from `_layout.tsx`. Only visible in a real build, not Expo Go. `favicon.png` is the icon at 48px. The `android-icon-*` files are still Expo template art (iOS-only app; replace them before any Android release).
 3. Apple Developer account ($99/year).
 4. `npx eas-cli login`, `eas build:configure`, then `eas build --platform ios` (preview profile first, production after).
 5. `eas submit --platform ios`, then test through TestFlight on a real device.
-6. App Store Connect: screenshots, description, keywords, support URL, privacy policy URL (state that no data is collected), age rating.
+6. App Store Connect: screenshots, description, keywords, age rating. Support and privacy pages live in `docs/` (GitHub Pages from `main` /docs): `https://ardhenbracero.github.io/renewa/support.html` and `/privacy.html`. Update them if a feature changes what data the app handles.
 7. Review-rejection risks: placeholder text, broken links, crash on launch, features promised in copy but not built.
 8. Before submitting, re-read all in-app copy and make sure every claim is true (for example "Timely Pings", "Local only", "Offline safe").
 

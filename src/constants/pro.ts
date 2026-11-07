@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 
 // Master switch for Renewa Pro. false = everything unlocked and no Pro UI,
 // so the app can ship 1.0 fully free and turn Pro on in a later update.
-export const PRO_ENABLED = true;
+export const PRO_ENABLED = false; // off for 1.0: StoreKit not connected yet
 
 // Free plan limit on active subscriptions. Users already above it keep
 // everything; only adding new ones is blocked.
