@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
+import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import { formatCurrency } from "@/utils/format";
 import type { Subscription } from "@db/schema";
 
@@ -30,13 +31,13 @@ export function SelectedDayCard({
 
   return (
     <LinearGradient
-      colors={["#4338CA", "#5B21B6", "#3730A3"]}
+      colors={BRAND_GRADIENT}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.card}
     >
       <View style={styles.iconBadge}>
-        <Ionicons name="calendar-outline" size={20} color="#FFFFFF" />
+        <Ionicons name="calendar-outline" size={20} color={ON_BRAND} />
       </View>
 
       <View style={{ flex: 1 }}>
@@ -69,7 +70,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 14,
-    backgroundColor: "rgba(255,255,255,0.12)",
+    backgroundColor: "rgba(255,255,255,0.45)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -77,10 +78,10 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 0.6,
-    color: "rgba(255,255,255,0.6)",
+    color: onBrand(0.7),
   },
-  title: { fontSize: 16, fontWeight: "800", color: "#FFFFFF", marginTop: 3 },
+  title: { fontSize: 16, fontWeight: "800", color: ON_BRAND, marginTop: 3 },
   right: { alignItems: "flex-end" },
-  amount: { fontSize: 18, fontWeight: "800", color: "#FFFFFF" },
-  autoPay: { fontSize: 10, color: "rgba(255,255,255,0.6)", marginTop: 2 },
+  amount: { fontSize: 18, fontWeight: "800", color: ON_BRAND },
+  autoPay: { fontSize: 10, color: onBrand(0.7), marginTop: 2 },
 });

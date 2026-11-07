@@ -49,7 +49,7 @@ function RootNavigator() {
 
   return (
     <>
-      <StatusBar style={showIntro || scheme === "dark" ? "light" : "dark"} />
+      <StatusBar style={scheme === "dark" && !showIntro ? "light" : "dark"} />
       <Stack
         screenOptions={{
           headerShown: false,

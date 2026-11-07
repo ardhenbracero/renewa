@@ -27,8 +27,8 @@ const META = {
   weekly: {
     label: "WEEKLY",
     icon: "time-outline",
-    tint: "surfaceMuted",
-    color: "textSecondary",
+    tint: "accentSoft",
+    color: "accentText",
     unit: "/ wk",
   },
   custom: {

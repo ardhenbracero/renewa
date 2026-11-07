@@ -116,16 +116,15 @@ const makeStyles = (c: ThemeColors) =>
       elevation: c.cardElevation,
       marginBottom: 15,
     },
+
     countPill: {
-      backgroundColor: c.amberSoft,
-      borderWidth: 2,
-      borderColor: c.amberBorder,
+      backgroundColor: c.accentSoft,
       borderRadius: 30,
       paddingHorizontal: 10,
       paddingVertical: 4,
     },
     countPillText: {
-      color: c.text,
+      color: c.accentText,
       fontSize: 12,
       fontWeight: "600",
     },

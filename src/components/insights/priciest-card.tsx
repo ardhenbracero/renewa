@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { ServiceIcon } from "@/components/service-icon";
 import { ThemedText } from "@/components/themed-text";
+import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import { formatCurrency } from "@/utils/format";
 import type { Subscription } from "@db/schema";
 
@@ -21,7 +22,7 @@ export function PriciestCard({
       onPress={() => router.push(`/subscription-details?id=${sub.id}`)}
     >
       <LinearGradient
-        colors={["#4338CA", "#5B21B6", "#3730A3"]}
+        colors={BRAND_GRADIENT}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.card}
@@ -74,16 +75,16 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 3.5,
-    backgroundColor: "#6366F1",
+    backgroundColor: ON_BRAND,
   },
   label: {
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 0.8,
-    color: "rgba(255,255,255,0.65)",
+    color: onBrand(0.75),
   },
   sharePill: {
-    backgroundColor: "rgba(255,255,255,0.1)",
+    backgroundColor: "rgba(255,255,255,0.45)",
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 10,
@@ -91,11 +92,11 @@ const styles = StyleSheet.create({
   shareText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "rgba(255,255,255,0.75)",
+    color: onBrand(0.8),
   },
   bottomRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  name: { fontSize: 16, fontWeight: "800", color: "#FFFFFF" },
-  category: { fontSize: 12, color: "rgba(255,255,255,0.55)", marginTop: 2 },
-  amount: { fontSize: 20, fontWeight: "800", color: "#FFFFFF" },
-  per: { fontSize: 11, color: "rgba(255,255,255,0.55)", marginTop: 1 },
+  name: { fontSize: 16, fontWeight: "800", color: ON_BRAND },
+  category: { fontSize: 12, color: onBrand(0.75), marginTop: 2 },
+  amount: { fontSize: 20, fontWeight: "800", color: ON_BRAND },
+  per: { fontSize: 11, color: onBrand(0.75), marginTop: 1 },
 });

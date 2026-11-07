@@ -8,9 +8,9 @@ import type { ThemeColors } from "@/constants/palette";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 
-// Solid green fill for the "Renewed" state. No palette token fits: greenText
-// is a light mint in dark mode and would be unreadable under white text.
-const SUCCESS = "#059669";
+// Fill for the "Renewed" state: the deepest gradient green, a step darker than
+// the lime Renew button, and still readable under the dark onAccent text.
+const SUCCESS = "#7ACC4A";
 
 export function RenewButton({
   nextDateLabel,

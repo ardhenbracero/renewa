@@ -13,6 +13,8 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Path, Polygon } from "react-native-svg";
 
+import { BRAND_GRADIENT, ON_BRAND } from "@/constants/palette";
+
 // Launch animation: the Renewa mark draws itself on (like the Threads logo),
 // the arrowhead pops in, it crossfades to the exact logo artwork, then zooms
 // out to reveal the app underneath. Rendered once per launch from _layout.tsx.
@@ -27,9 +29,9 @@ const ARROW_POINTS = "781,438 812,604 645,590";
 const ARROW_TIP = { x: 812, y: 604 }; // the arrowhead grows out from here
 const STROKE = 90;
 
-// Brand gradient, same as the app icon
-const GRADIENT = ["#4338CA", "#5B21B6", "#3730A3"] as const;
-const WHITE = "#FFFFFF";
+// Brand gradient with a dark mark on top (the white logo PNG is tinted)
+const GRADIENT = BRAND_GRADIENT;
+const MARK = ON_BRAND;
 
 // Timeline (ms)
 const DRAW_START = 200;
@@ -126,7 +128,7 @@ export function LogoIntro({ onDone }: { onDone: () => void }) {
             <Svg width={size} height={size} viewBox="0 0 1024 1024">
               <AnimatedPath
                 d={MARK_PATH}
-                stroke={WHITE}
+                stroke={MARK}
                 strokeWidth={STROKE}
                 strokeLinecap="butt"
                 strokeLinejoin="round"
@@ -152,8 +154,8 @@ export function LogoIntro({ onDone }: { onDone: () => void }) {
                 {/* thin round stroke softens the corners like the artwork */}
                 <Polygon
                   points={ARROW_POINTS}
-                  fill={WHITE}
-                  stroke={WHITE}
+                  fill={MARK}
+                  stroke={MARK}
                   strokeWidth={16}
                   strokeLinejoin="round"
                 />
@@ -166,6 +168,7 @@ export function LogoIntro({ onDone }: { onDone: () => void }) {
             <Image
               source={require("@/assets/images/icon-dark.png")}
               style={canvas}
+              tintColor={MARK}
               resizeMode="contain"
             />
           </Animated.View>

@@ -112,7 +112,7 @@ const makeStyles = (c: ThemeColors) =>
       borderColor: "transparent", // reserved space — no layout shift on select
     },
     ringSelected: {
-      borderColor: c.accent,
+      borderColor: c.accentText,
     },
     chipLabel: {
       fontSize: 12,

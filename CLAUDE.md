@@ -83,15 +83,15 @@ Hex-to-token mapping when converting a file:
 | Hardcoded                             | Token                                                                                                           |
 | ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `#FFFFFF` card or sheet background    | `c.surface`                                                                                                     |
-| `#FFFFFF` text/icon on a violet fill  | `c.onAccent`                                                                                                    |
+| text/icon on an accent fill           | `c.onAccent`                                                                                                    |
 | `#111827`                             | `c.text`                                                                                                        |
 | `#374151` `#4B5563` `#6B7280`         | `c.textSecondary`                                                                                               |
 | `#9CA3AF` `#D1D5DB`                   | `c.textTertiary`                                                                                                |
 | `#F3F4F6` (inputs, tracks, chips)     | `c.surfaceMuted`                                                                                                |
 | `#E5E7EB`                             | `c.border`                                                                                                      |
 | `#F3F1EC`                             | `c.surfaceWarm`                                                                                                 |
-| `#5B21B6` / `#4338CA` as a fill       | `c.accent`                                                                                                      |
-| `#5B21B6` / `#4338CA` as text or icon | `c.accentText`                                                                                                  |
+| brand color as a fill                 | `c.accent`                                                                                                      |
+| brand color as text, icon or outline  | `c.accentText`                                                                                                  |
 | `#EDE9FE`                             | `c.accentSoft`                                                                                                  |
 | amber `#FEF3C7` `#FDE68A` `#B45309`   | `c.amberSoft` `c.amberBorder` `c.amberText`                                                                     |
 | red `#FEE2E2` `#FECACA` `#DC2626`     | `c.redSoft` `c.redBorder` `c.redText`                                                                           |
@@ -99,13 +99,15 @@ Hex-to-token mapping when converting a file:
 | `rgba(0,0,0,0.4)` backdrops           | `c.overlay`                                                                                                     |
 | card shadows                          | `c.shadowOpacity`, `c.cardBorder`, `c.cardElevation` (shadows are off in dark; cards get a thin border instead) |
 
-Leave alone: violet gradients, brand badge colors, white text on gradients, and the dark "Selected day" card on Timeline.
+Leave alone: brand badge colors and the gradient cards (they use `BRAND_GRADIENT` / `ON_BRAND`, below).
 
 Also convert: `themeVariant="dark"` on date pickers becomes `themeVariant={scheme}` (from `useAppTheme()`); add `keyboardAppearance={scheme}` on text inputs; placeholder colors use `theme.textTertiary`.
 
 **New code must use tokens, not hex.** Any file still using a static `StyleSheet.create` with hex will stay light in dark mode.
 
-Brand colors: accent `#5B21B6`, gradient `#4338CA` → `#5B21B6` → `#3730A3`, light background `#FAF9F6`.
+Brand colors: lime accent `#9EE770` (same in light and dark), light background `#FAF9F6`. The lime is light, so text on it is dark: `c.onAccent` and `ON_BRAND` are dark green `#163300` (`onBrand(opacity)` for faded text), never white. Green text and outlines on a surface use `c.accentText` (`#3F7D1C` light, `#9EE770` dark), because lime text on white is unreadable.
+
+The gradient (Vault total, Details hero, Priciest, Selected day, Pro, plan button, onboarding hero, launch animation) comes from `BRAND_GRADIENT` in `constants/palette.ts` (`#C5F59E` → `#9EE770` → `#7ACC4A`). Text on it uses `ON_BRAND` / `onBrand(opacity)`; chips on it use `rgba(255,255,255,0.45)`. Change the brand in `palette.ts`, not per file. The `green*` tokens (Paid chips, "Active"/"Local only" badges, positive trends) are the brand greens too, and the Amount card's trial and auto-pay pills all use the accent pill style. Still violet: the first Insights chart color and one `AVATAR_COLORS` entry (both category colors, kept on purpose).
 
 ## Data model
 
@@ -186,7 +188,7 @@ Database rules:
 ## Release checklist (App Store)
 
 1. `app.json`: name ("Renewa"), splash colors and `userInterfaceStyle: "automatic"` are done. **Still needed:** a permanent `ios.bundleIdentifier` (e.g. `com.yourname.renewa`), chosen once the Apple Developer account exists.
-2. App icon and splash: done. `assets/images/icon.png` (1024, opaque), `icon-dark.png` / `icon-tinted.png` (1024, white symbol on transparent), wired in `app.json` (`ios.icon` light/dark/tinted). The native splash is plain violet `#5B21B6` with no image on purpose: it flows into `components/logo-intro.tsx`, the ~3s draw-on launch animation played from `_layout.tsx` (`splash-icon.png` is kept but unused). Only visible in a real build, not Expo Go. Android/web icons are still template art (iOS-only app).
+2. App icon and splash: done. `assets/images/icon.png` (1024, opaque, lime gradient with a `#163300` symbol), `icon-dark.png` (1024, lime `#9EE770` symbol on transparent), `icon-tinted.png` (1024, white symbol on transparent; iOS tints it), wired in `app.json` (`ios.icon` light/dark/tinted). The native splash is plain lime `#9EE770` with no image on purpose: it flows into `components/logo-intro.tsx`, the ~3s draw-on launch animation played from `_layout.tsx`. Only visible in a real build, not Expo Go. `favicon.png` is the icon at 48px. The `android-icon-*` files are still Expo template art (iOS-only app; replace them before any Android release).
 3. Apple Developer account ($99/year).
 4. `npx eas-cli login`, `eas build:configure`, then `eas build --platform ios` (preview profile first, production after).
 5. `eas submit --platform ios`, then test through TestFlight on a real device.
@@ -198,4 +200,4 @@ Database rules:
 
 - Say which file each change goes in, and whether it is a new file or an edit.
 - Explain the cause of a bug in a sentence or two before the fix.
-- Figma prompts for design tools must stay under 2,000 characters and describe the existing app style (violet accent, white cards with soft shadows, 20px radii) so output matches the app.
+- Figma prompts for design tools must stay under 2,000 characters and describe the existing app style (lime `#9EE770` accent with dark text on it, white cards with soft shadows, 20px radii) so output matches the app.

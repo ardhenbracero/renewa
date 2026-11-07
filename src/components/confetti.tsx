@@ -8,9 +8,9 @@ import Animated, {
   type SharedValue,
 } from "react-native-reanimated";
 
-// Celebration colors (brand violets plus accents). Like chart colors, these are
+// Celebration colors (brand greens plus accents). Like chart colors, these are
 // fixed and read well on both light and dark backgrounds.
-const COLORS = ["#5B21B6", "#7C3AED", "#4338CA", "#F59E0B", "#10B981", "#F472B6"];
+const COLORS = ["#9EE770", "#7ACC4A", "#3F7D1C", "#F59E0B", "#C5F59E", "#F472B6"];
 const COUNT = 40;
 const DURATION = 1400; // ms
 const GRAVITY = 1100; // px/s², pulls pieces back down

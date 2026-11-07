@@ -129,7 +129,7 @@ const makeStyles = (c: ThemeColors) =>
       height: 46,
       borderRadius: 23,
       borderWidth: 1.5,
-      borderColor: c.accent,
+      borderColor: c.accentText,
       alignItems: "center",
       justifyContent: "center",
     },

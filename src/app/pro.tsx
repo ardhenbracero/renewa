@@ -6,6 +6,7 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import type { ThemeColors } from "@/constants/palette";
+import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import {
   FREE_SUBSCRIPTION_LIMIT,
   PRO_FEATURES,
@@ -57,7 +58,7 @@ export default function ProScreen() {
       </Pressable>
 
       <LinearGradient
-        colors={["#4338CA", "#5B21B6", "#3730A3"]}
+        colors={BRAND_GRADIENT}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.hero}
@@ -65,6 +66,7 @@ export default function ProScreen() {
         <Image
           source={require("@/assets/images/icon-dark.png")}
           style={styles.heroMark}
+          tintColor={ON_BRAND}
           resizeMode="contain"
         />
         <View style={styles.eyebrowPill}>
@@ -165,7 +167,7 @@ const makeStyles = (c: ThemeColors) =>
     heroMark: { width: 96, height: 96 },
     eyebrowPill: {
       marginTop: 8,
-      backgroundColor: "rgba(255,255,255,0.16)",
+      backgroundColor: "rgba(255,255,255,0.45)",
       borderRadius: 20,
       paddingHorizontal: 10,
       paddingVertical: 4,
@@ -174,20 +176,20 @@ const makeStyles = (c: ThemeColors) =>
       fontSize: 11,
       fontWeight: "800",
       letterSpacing: 1,
-      color: "#FFFFFF",
+      color: ON_BRAND,
     },
     heroTitle: {
       marginTop: 12,
       fontSize: 24,
       lineHeight: 30,
       fontWeight: "800",
-      color: "#FFFFFF",
+      color: ON_BRAND,
       textAlign: "center",
     },
     heroSub: {
       marginTop: 4,
       fontSize: 14,
-      color: "rgba(255,255,255,0.8)",
+      color: onBrand(0.8),
       textAlign: "center",
     },
     reason: {

@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 
 import { ServiceIcon } from "@/components/service-icon";
 import { ThemedText } from "@/components/themed-text";
+import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import { useEffect } from "react";
 import Animated, {
     cancelAnimation,
@@ -125,7 +126,7 @@ function Spin({
   );
 }
 
-const ACCENT = "#4338CA";
+const ACCENT = "#3F7D1C"; // light accentText; these cards are always white
 
 function Badge({ slug, size = 36 }: { slug: string; size?: number }) {
   return <ServiceIcon name={slug} iconSlug={slug} size={size} />;
@@ -144,7 +145,7 @@ export function OnboardingHero() {
   }, [progress]);
   return (
     <LinearGradient
-      colors={["#5B21B6", "#4338CA", "#3730A3"]}
+      colors={BRAND_GRADIENT}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.hero}
@@ -155,7 +156,7 @@ export function OnboardingHero() {
           <ThemedText style={styles.glassText}>LOCAL VAULT ACTIVE</ThemedText>
         </View>
         <View style={styles.glassPill}>
-          <Ionicons name="shield-checkmark" size={12} color="#FFFFFF" />
+          <Ionicons name="shield-checkmark" size={12} color={ON_BRAND} />
           <ThemedText style={styles.glassText}>100% Private</ThemedText>
         </View>
       </View>
@@ -275,13 +276,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "rgba(255,255,255,0.16)",
+    backgroundColor: "rgba(255,255,255,0.45)",
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 14,
   },
   glassText: {
-    color: "#FFFFFF",
+    color: ON_BRAND,
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 0.5,
@@ -290,7 +291,7 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#34D399",
+    backgroundColor: ON_BRAND,
   },
 
   floatCard: {
@@ -387,7 +388,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   autoPayTag: {
-    backgroundColor: "#EEF2FF",
+    backgroundColor: "#ECFBE0",
     borderRadius: 6,
     paddingHorizontal: 6,
     paddingVertical: 3,
@@ -404,21 +405,21 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "700",
     letterSpacing: 0.8,
-    color: "rgba(255,255,255,0.7)",
+    color: onBrand(0.75),
   },
   totalValue: {
     fontSize: 24,
     fontWeight: "800",
-    color: "#FFFFFF",
+    color: ON_BRAND,
     paddingBottom: 8,
   },
-  totalPer: { fontSize: 14, fontWeight: "500", color: "rgba(255,255,255,0.7)" },
+  totalPer: { fontSize: 14, fontWeight: "500", color: onBrand(0.75) },
   rightBlock: {
     position: "absolute",
     right: 20,
     bottom: 18,
     alignItems: "flex-end",
   },
-  rightTop: { fontSize: 12, color: "rgba(255,255,255,0.8)" },
-  rightBottom: { fontSize: 12, fontWeight: "700", color: "#FCD34D" },
+  rightTop: { fontSize: 12, color: onBrand(0.8) },
+  rightBottom: { fontSize: 12, fontWeight: "700", color: "#92400E" },
 });

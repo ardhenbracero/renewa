@@ -6,6 +6,7 @@ import { SubscriptionRow } from "@/components/subscription-row";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import type { ThemeColors } from "@/constants/palette";
+import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import { Spacing } from "@/constants/theme";
 import { useProfile } from "@/context/profile-context";
 import { useSubscriptions } from "@/hooks/use-subscriptions";
@@ -62,7 +63,7 @@ export default function VaultScreen() {
                 </View>
 
                 <LinearGradient
-                  colors={["#4338CA", "#5B21B6", "#3730A3"]}
+                  colors={BRAND_GRADIENT}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.summaryCard}
@@ -161,7 +162,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     divider: {
       height: StyleSheet.hairlineWidth,
-      backgroundColor: "#8888",
+      backgroundColor: onBrand(0.25), // faint line on the gradient card
       marginVertical: Spacing.two,
     },
     activePill: {
@@ -177,7 +178,7 @@ const makeStyles = (c: ThemeColors) =>
       width: 8,
       height: 8,
       borderRadius: 4,
-      backgroundColor: "#22C55E",
+      backgroundColor: ON_BRAND,
     },
     activeSub: {
       flexDirection: "row",
@@ -199,9 +200,7 @@ const makeStyles = (c: ThemeColors) =>
       gap: Spacing.one,
     },
     soonPrice: { marginTop: Spacing.one },
-    separator: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: c.border,
-    },
+    // Space between the subscription cards
+    separator: { height: 12 },
     empty: { paddingVertical: Spacing.five, alignItems: "center" },
   });

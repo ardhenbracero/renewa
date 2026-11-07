@@ -32,9 +32,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#5B21B6",
+          "backgroundColor": "#9EE770",
           "dark": {
-            "backgroundColor": "#5B21B6"
+            "backgroundColor": "#9EE770"
           }
         }
       ],

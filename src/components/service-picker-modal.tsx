@@ -323,7 +323,7 @@ const makeStyles = (c: ThemeColors) =>
       borderWidth: 2,
       borderColor: "transparent", // reserved so selecting doesn't shift layout
     },
-    ringSelected: { borderColor: c.accent },
+    ringSelected: { borderColor: c.accentText },
     tileLabel: {
       fontSize: 11,
       lineHeight: 14,

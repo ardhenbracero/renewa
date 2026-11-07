@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import type { ThemeColors } from "@/constants/palette";
+import { BRAND_GRADIENT, ON_BRAND } from "@/constants/palette";
 import {
   FREE_SUBSCRIPTION_LIMIT,
   PRO_ENABLED,
@@ -88,12 +89,12 @@ export function PlanCard({ activeCount }: { activeCount: number }) {
 
           <Pressable onPress={() => router.push("/pro")}>
             <LinearGradient
-              colors={["#4338CA", "#5B21B6", "#3730A3"]}
+              colors={BRAND_GRADIENT}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.cta}
             >
-              <Ionicons name="star" size={15} color="#FFFFFF" />
+              <Ionicons name="star" size={15} color={ON_BRAND} />
               <ThemedText style={styles.ctaText}>Explore Renewa Pro</ThemedText>
             </LinearGradient>
           </Pressable>
@@ -186,7 +187,7 @@ const makeStyles = (c: ThemeColors) =>
       justifyContent: "center",
       gap: 8,
     },
-    ctaText: { color: "#FFFFFF", fontSize: 15, fontWeight: "700" },
+    ctaText: { color: ON_BRAND, fontSize: 15, fontWeight: "700" },
     devReset: { alignSelf: "center", marginTop: 12 },
     devResetText: {
       fontSize: 12,

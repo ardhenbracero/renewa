@@ -1,6 +1,7 @@
 import { FadeUpGroup } from "@/components/fade-up";
 import { ServiceIcon } from "@/components/service-icon";
 import { ThemedText } from "@/components/themed-text";
+import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import { daysUntil } from "@/hooks/use-subscriptions";
 import { formatCurrency } from "@/utils/format";
 import { getUpcomingRenewalDate, toMonthlyAmount } from "@db/dateLogic";
@@ -39,7 +40,7 @@ export function DetailsHero({ sub }: { sub: Subscription }) {
   return (
     <FadeUpGroup step={100}>
       <LinearGradient
-        colors={["#4338CA", "#5B21B6", "#3730A3"]}
+        colors={BRAND_GRADIENT}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.card}
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     padding: 18,
     overflow: "hidden",
-    shadowColor: "#5B21B6",
+    shadowColor: "#7ACC4A",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.25,
     shadowRadius: 18,
@@ -103,8 +104,8 @@ const styles = StyleSheet.create({
   },
   topRow: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
   titleBlock: { flex: 1, paddingTop: 4 },
-  name: { fontSize: 22, fontWeight: "800", color: "#FFFFFF" },
-  category: { fontSize: 13, color: "rgba(255,255,255,0.75)", marginTop: 2 },
+  name: { fontSize: 22, fontWeight: "800", color: ON_BRAND },
+  category: { fontSize: 13, color: onBrand(0.75), marginTop: 2 },
   rightCol: { alignItems: "flex-end", gap: 6 },
   duePill: {
     backgroundColor: "#FFF3CB",
@@ -116,18 +117,18 @@ const styles = StyleSheet.create({
   dueText: { fontSize: 11, fontWeight: "700", color: "#B45309" },
   dueTextUrgent: { color: "#DC2626" },
   tag: {
-    backgroundColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(255,255,255,0.45)",
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 8,
   },
-  tagText: { fontSize: 11, fontWeight: "600", color: "#FFFFFF" },
-  price: { fontSize: 20, fontWeight: "800", color: "#FFFFFF", marginTop: 22 },
-  per: { fontSize: 15, fontWeight: "500", color: "rgba(255,255,255,0.75)" },
+  tagText: { fontSize: 11, fontWeight: "600", color: ON_BRAND },
+  price: { fontSize: 20, fontWeight: "800", color: ON_BRAND, marginTop: 22 },
+  per: { fontSize: 15, fontWeight: "500", color: onBrand(0.75) },
   equivalent: {
     fontSize: 11,
     letterSpacing: 0.8,
-    color: "rgba(255,255,255,0.6)",
+    color: onBrand(0.7),
     marginTop: 6,
   },
 });

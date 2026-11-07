@@ -69,16 +69,16 @@ export function AmountCurrencyCard({
         </View>
 
         {isTrial && autoPay && (
-          <View style={[styles.pill, styles.pillTrial]}>
-            <ThemedText style={[styles.pillText, styles.pillTextTrial]}>
+          <View style={styles.pill}>
+            <ThemedText style={styles.pillText}>
               Trial - auto renew
             </ThemedText>
           </View>
         )}
 
         {isTrial && !autoPay && (
-          <View style={[styles.pill, styles.pillTrial]}>
-            <ThemedText style={[styles.pillText, styles.pillTextTrial]}>
+          <View style={styles.pill}>
+            <ThemedText style={styles.pillText}>
               Free Trial
             </ThemedText>
           </View>
@@ -208,16 +208,10 @@ const makeStyles = (c: ThemeColors) =>
       borderRadius: 20,
       marginTop: 12,
     },
-    pillTrial: {
-      backgroundColor: c.greenSoft, // distinct from violet auto-pay pill
-    },
     pillText: {
       fontSize: 12,
       fontWeight: "600",
       color: c.accentText,
-    },
-    pillTextTrial: {
-      color: c.greenText,
     },
     backdrop: {
       flex: 1,

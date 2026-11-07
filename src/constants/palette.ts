@@ -10,11 +10,11 @@ const light = {
   text: "#111827",
   textSecondary: "#6B7280",
   textTertiary: "#9CA3AF",
-  onAccent: "#FFFFFF",
+  onAccent: "#163300", // the lime accent is light, so text on it is dark
 
-  accent: "#5B21B6", // button and fill color
-  accentText: "#5B21B6", // violet text and icons on a surface
-  accentSoft: "#EDE9FE", // tinted badge backgrounds
+  accent: "#9EE770", // button and fill color
+  accentText: "#3F7D1C", // green text, icons and outlines on a surface (lime is too light to read)
+  accentSoft: "#ECFBE0", // tinted badge backgrounds
 
   amberSoft: "#FEF3C7",
   amberBorder: "#FDE68A",
@@ -22,9 +22,10 @@ const light = {
   redSoft: "#FEE2E2",
   redBorder: "#FECACA",
   redText: "#DC2626",
-  greenSoft: "#ECFDF5",
-  greenBorder: "#A7F3D0",
-  greenText: "#047857",
+  // "Positive" states (paid, active, local only) use the brand greens
+  greenSoft: "#ECFBE0",
+  greenBorder: "#C5F59E",
+  greenText: "#3F7D1C",
 
   overlay: "rgba(0,0,0,0.4)",
   shadowOpacity: 0.06,
@@ -46,11 +47,11 @@ const dark: ThemeColors = {
   text: "#F5F5F8",
   textSecondary: "#A3A3B5",
   textTertiary: "#77778A",
-  onAccent: "#FFFFFF",
+  onAccent: "#163300",
 
-  accent: "#6D28D9",
-  accentText: "#A78BFA",
-  accentSoft: "#2B2150",
+  accent: "#9EE770",
+  accentText: "#9EE770",
+  accentSoft: "#22301A",
 
   amberSoft: "#3A2C0E",
   amberBorder: "#5C4513",
@@ -58,9 +59,9 @@ const dark: ThemeColors = {
   redSoft: "#3F1A1A",
   redBorder: "#6B2626",
   redText: "#F87171",
-  greenSoft: "#0F2F25",
-  greenBorder: "#14532D",
-  greenText: "#34D399",
+  greenSoft: "#22301A",
+  greenBorder: "#3A5A22",
+  greenText: "#9EE770",
 
   overlay: "rgba(0,0,0,0.6)",
   shadowOpacity: 0,
@@ -69,3 +70,9 @@ const dark: ThemeColors = {
 };
 
 export const palette = { light, dark };
+
+// Brand gradient for hero cards, Pro and the launch animation (same in light
+// and dark). It is light, so text and icons on it use ON_BRAND, not white.
+export const BRAND_GRADIENT = ["#C5F59E", "#9EE770", "#7ACC4A"] as const;
+export const ON_BRAND = "#163300";
+export const onBrand = (opacity: number) => `rgba(22,51,0,${opacity})`;
