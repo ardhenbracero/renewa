@@ -9,8 +9,17 @@ import {
   useState,
 } from "react";
 
-import { FREE_SUBSCRIPTION_LIMIT, PRO_ENABLED } from "@/constants/pro";
-import { purchasePro, restorePurchases } from "@/utils/purchases";
+import {
+  FREE_SUBSCRIPTION_LIMIT,
+  PRO_ENABLED,
+  PRO_PRICE_LABEL,
+} from "@/constants/pro";
+import {
+  getProPrice,
+  hasProEntitlement,
+  purchasePro,
+  restorePurchases,
+} from "@/utils/purchases";
 import { getActiveSubscriptions } from "@db/subscriptions";
 
 // Remembers the unlock on this phone. Restore Purchases (Apple ID) brings it
@@ -20,6 +29,7 @@ const PRO_KEY = "pro:unlocked";
 type ProContextValue = {
   loaded: boolean;
   isPro: boolean; // always true when PRO_ENABLED is false
+  price: string; // Apple's localized price, PRO_PRICE_LABEL until it loads
   buy: () => Promise<boolean>;
   restore: () => Promise<boolean>;
   canAddSubscription: () => boolean;
@@ -31,6 +41,14 @@ const ProContext = createContext<ProContextValue | null>(null);
 export function ProProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
+  const [price, setPrice] = useState(PRO_PRICE_LABEL);
+
+  const unlock = useCallback(async () => {
+    setUnlocked(true);
+    await AsyncStorage.setItem(PRO_KEY, "true").catch((e) =>
+      console.warn("Failed to save Pro state", e),
+    );
+  }, []);
 
   useEffect(() => {
     AsyncStorage.getItem(PRO_KEY)
@@ -39,12 +57,17 @@ export function ProProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoaded(true));
   }, []);
 
-  const unlock = useCallback(async () => {
-    setUnlocked(true);
-    await AsyncStorage.setItem(PRO_KEY, "true").catch((e) =>
-      console.warn("Failed to save Pro state", e),
-    );
-  }, []);
+  // Pro only: load Apple's price and quietly pick up a purchase made on
+  // another phone, before a reinstall, or approved through Ask to Buy
+  useEffect(() => {
+    if (!PRO_ENABLED) return;
+    getProPrice().then((p) => {
+      if (p) setPrice(p);
+    });
+    hasProEntitlement().then((owned) => {
+      if (owned) unlock();
+    });
+  }, [unlock]);
 
   const buy = useCallback(async () => {
     const ok = await purchasePro();
@@ -73,8 +96,16 @@ export function ProProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ loaded, isPro, buy, restore, canAddSubscription, resetForTesting }),
-    [loaded, isPro, buy, restore, canAddSubscription, resetForTesting],
+    () => ({
+      loaded,
+      isPro,
+      price,
+      buy,
+      restore,
+      canAddSubscription,
+      resetForTesting,
+    }),
+    [loaded, isPro, price, buy, restore, canAddSubscription, resetForTesting],
   );
 
   return <ProContext.Provider value={value}>{children}</ProContext.Provider>;

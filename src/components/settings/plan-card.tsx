@@ -9,7 +9,6 @@ import { BRAND_GRADIENT, ON_BRAND } from "@/constants/palette";
 import {
   FREE_SUBSCRIPTION_LIMIT,
   PRO_ENABLED,
-  PRO_PRICE_LABEL,
 } from "@/constants/pro";
 import { usePro } from "@/context/pro-context";
 import { useTheme } from "@/hooks/use-theme";
@@ -20,7 +19,7 @@ export function PlanCard({ activeCount }: { activeCount: number }) {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
   const router = useRouter();
-  const { isPro, resetForTesting } = usePro();
+  const { isPro, price, resetForTesting } = usePro();
 
   if (!PRO_ENABLED) return null;
 
@@ -84,7 +83,7 @@ export function PlanCard({ activeCount }: { activeCount: number }) {
 
           <ThemedText style={styles.proLine}>
             <ThemedText style={styles.proLineStrong}>Renewa Pro: </ThemedText>
-            unlimited subscriptions and Family Sharing, {PRO_PRICE_LABEL} once.
+            unlimited subscriptions and Family Sharing, {price} once.
           </ThemedText>
 
           <Pressable onPress={() => router.push("/pro")}>

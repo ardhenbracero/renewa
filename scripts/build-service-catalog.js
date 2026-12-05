@@ -38,7 +38,7 @@ const SERVICES = [
   ["youtube", "YouTube Premium", "Entertainment", { si: "youtube" }],
   ["disneyplus", "Disney+", "Entertainment", { text: "D+", color: "#113CCF" }],
   ["primevideo", "Prime Video", "Entertainment", { text: "PV", color: "#00A8E1" }],
-  ["max", "Max", "Entertainment", { si: "max" }],
+  ["max", "HBO Max", "Entertainment", { si: "hbomax" }], // renamed back from Max in 2025; keep id "max"
   ["appletv", "Apple TV+", "Entertainment", { si: "appletv" }],
   ["crunchyroll", "Crunchyroll", "Entertainment", { si: "crunchyroll" }],
   ["paramountplus", "Paramount+", "Entertainment", { si: "paramountplus" }],
@@ -48,6 +48,10 @@ const SERVICES = [
   ["iqiyi", "iQIYI", "Entertainment", { text: "iQ", color: "#00C800" }],
   ["plex", "Plex Pass", "Entertainment", { si: "plex" }],
   ["twitch", "Twitch", "Entertainment", { si: "twitch" }],
+  // Philippines
+  ["iwant", "iWant", "Entertainment", { text: "iW", color: "#1A2B6D" }],
+  ["vivamax", "Vivamax", "Entertainment", { text: "VMX", color: "#D7141A" }],
+  ["cignal", "Cignal", "Entertainment", { text: "cignal", color: "#E31E24" }],
 
   // Music
   ["spotify", "Spotify", "Music", { si: "spotify" }],
@@ -75,6 +79,7 @@ const SERVICES = [
   ["grammarly", "Grammarly", "Productivity", { si: "grammarly" }],
   ["linkedin", "LinkedIn Premium", "Productivity", { logo: "linkedin-icon", color: "#0A66C2" }],
   ["duolingo", "Duolingo Super", "Productivity", { si: "duolingo" }],
+  ["capcut", "CapCut Pro", "Productivity", { text: "CC", color: "#000000" }],
 
   // AI Tools
   ["chatgpt", "ChatGPT Plus", "AI Tools", { logo: "openai-icon", color: "#10A37F" }],
@@ -104,6 +109,7 @@ const SERVICES = [
 
   // Shopping
   ["amazonprime", "Amazon Prime", "Shopping", { text: "prime", color: "#00A8E1" }],
+  ["grabunlimited", "GrabUnlimited", "Shopping", { si: "grab" }],
 
   // Security
   ["1password", "1Password", "Security", { si: "1password" }],
@@ -120,6 +126,8 @@ const SERVICES = [
   ["discord", "Discord Nitro", "Communication", { si: "discord" }],
   ["zoom", "Zoom", "Communication", { si: "zoom" }],
   ["x", "X Premium", "Communication", { si: "x" }],
+  ["telegram", "Telegram Premium", "Communication", { si: "telegram" }],
+  ["viber", "Viber Plus", "Communication", { si: "viber" }],
 
   // Other
   ["patreon", "Patreon", "Other", { si: "patreon" }],

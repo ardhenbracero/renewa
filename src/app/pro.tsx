@@ -10,7 +10,6 @@ import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import {
   FREE_SUBSCRIPTION_LIMIT,
   PRO_FEATURES,
-  PRO_PRICE_LABEL,
 } from "@/constants/pro";
 import { usePro } from "@/context/pro-context";
 import { useTheme } from "@/hooks/use-theme";
@@ -28,7 +27,7 @@ export default function ProScreen() {
   const theme = useTheme();
   const router = useRouter();
   const { reason } = useLocalSearchParams<{ reason?: string }>();
-  const { isPro, buy, restore } = usePro();
+  const { isPro, price, buy, restore } = usePro();
   const [busy, setBusy] = useState(false);
 
   async function run(action: () => Promise<boolean>) {
@@ -109,7 +108,7 @@ export default function ProScreen() {
       {!isPro && (
         <>
           <View style={styles.priceRow}>
-            <ThemedText style={styles.price}>{PRO_PRICE_LABEL}</ThemedText>
+            <ThemedText style={styles.price}>{price}</ThemedText>
             <ThemedText style={styles.priceNote}>one-time · not a subscription</ThemedText>
           </View>
 
@@ -120,7 +119,7 @@ export default function ProScreen() {
           >
             <Ionicons name="star" size={16} color={theme.onAccent} />
             <ThemedText style={styles.buyText}>
-              Unlock Pro for {PRO_PRICE_LABEL}
+              Unlock Pro for {price}
             </ThemedText>
           </Pressable>
         </>

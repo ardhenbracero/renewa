@@ -10,10 +10,10 @@ const QUICK_PICK_IDS = [
   "netflix",
   "youtube",
   "spotify",
-  "disneyplus",
+  "iwant",
   "canva",
   "chatgpt",
-  "icloud",
+  "vivamax",
   "primevideo",
 ];
 

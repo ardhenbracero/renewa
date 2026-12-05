@@ -1,6 +1,6 @@
 # Renewa
 
-Local-only subscription tracker for iOS (App Store target). Users add the subscriptions they pay for, see what renews soon, view a calendar and spending insights, and optionally split a subscription's cost with family members. There is no backend, no accounts, no sign-in, no analytics, and no network calls. All data stays on the device.
+Local-only subscription tracker for iOS (App Store target). Users add the subscriptions they pay for, see what renews soon, view a calendar and spending insights, and optionally split a subscription's cost with family members. There is no backend, no accounts, no sign-in, no analytics, and no network calls of its own (the only exception is StoreKit talking to Apple for the optional Pro purchase). All data stays on the device.
 
 ## Stack
 
@@ -14,7 +14,8 @@ Local-only subscription tracker for iOS (App Store target). Users add the subscr
 ## Commands
 
 ```bash
-npx expo start --clear        # dev server, scan the QR in Expo Go
+npx expo start --go --clear   # dev server for Expo Go (--go is needed since expo-dev-client is installed)
+npx expo start --clear        # dev server for the development build (real StoreKit)
 npx expo install <package>    # always use this for Expo/native packages, not npm install
 npx tsc --noEmit              # type check
 ```
@@ -168,8 +169,8 @@ Database rules:
 - Settings has a profile card, not an account screen. There is no email, Renewa ID, or security section, because there are no accounts. The badge reads "Local only", and "Personal Details" opens a sheet to edit the first name (`updateName` in `profile-context.tsx`).
 - Appearance options are labeled Light / Dark / Auto in the UI. "Auto" is stored as `"system"`.
 - Notifications are **local reminders only** (`expo-notifications`, no server, no push). One per active subscription at 9:00 AM the day before it renews; trials get "Your X trial ends tomorrow" wording. On by default; iOS asks permission the first time there is something to schedule. Toggle lives in Settings (`settings:reminders` in AsyncStorage). Fixed timing by decision: no per-subscription or time-of-day settings.
-- **Renewa Pro** (one-time ₱199, non-consumable) is built except the App Store connection. Free plan: up to `FREE_SUBSCRIPTION_LIMIT` (5) active subscriptions; Family Sharing (adding members) needs Pro. Nobody loses data: users above the limit keep and edit everything, existing members stay; only adding is gated (`usePro().canAddSubscription()`, `isPro`). Settings shows `PlanCard` + `FamilyPromoCard`; the paywall is the `/pro` modal (`?reason=limit|family`), with the Apple-required Restore Purchases. `PRO_ENABLED` in `constants/pro.ts` turns all of it off (everything unlocked, no Pro UI). **It is `false` for 1.0** (StoreKit not connected); set it to `true` only once `expo-iap` purchases work.
-- Purchases live only in `utils/purchases.ts`. In development builds Unlock/Restore are simulated (an Alert); in release builds they say "not available yet". Before turning Pro on in a release: implement it with StoreKit via `expo-iap` (not RevenueCat: it sends purchase data off-device), create product `renewa.pro.lifetime` in App Store Connect, sign the Paid Apps agreement, and test with an EAS dev build + sandbox account (Expo Go cannot buy). Pro state is cached in AsyncStorage `pro:unlocked`.
+- **Renewa Pro** (one-time ₱199, non-consumable) is built except the App Store connection. Free plan: up to `FREE_SUBSCRIPTION_LIMIT` (5) active subscriptions; Family Sharing (adding members) needs Pro. Nobody loses data: users above the limit keep and edit everything, existing members stay; only adding is gated (`usePro().canAddSubscription()`, `isPro`). Settings shows `PlanCard` + `FamilyPromoCard`; the paywall is the `/pro` modal (`?reason=limit|family`), with the Apple-required Restore Purchases. `PRO_ENABLED` in `constants/pro.ts` turns all of it off (everything unlocked, no Pro UI). 1.0.0 shipped with it `false` (tag `v1.0.0`); it is `true` from 1.1.
+- Purchases live only in `utils/purchases.ts`, using StoreKit via `expo-iap` (not RevenueCat: it sends purchase data off-device). Product `renewa.pro.lifetime` (non-consumable). `expo-iap` is `require`d lazily and **never in Expo Go** (no native module there, it would crash): in Expo Go, Unlock/Restore are simulated with an Alert. Real purchases need the EAS `development` build or TestFlight, with a sandbox Apple account. `pro-context.tsx` caches the unlock in AsyncStorage `pro:unlocked`, silently checks `hasProEntitlement()` on launch (reinstall, new phone, Ask to Buy approval), and exposes `price` (Apple's localized price, `PRO_PRICE_LABEL` until it loads); show `price`, never the constant. A user cancel shows nothing; store errors show an Alert. The privacy page (`docs/privacy.html`) has a "Renewa Pro purchases" section; keep it true.
 
 ## Notifications (how it works)
 

@@ -89,10 +89,15 @@ function reminderContent(sub: Subscription) {
         : "It won't auto-renew. Renew it if you want to keep it.",
     };
   }
+  // Only debit/credit name a card; cash or "Not set" keeps the short wording
+  const card =
+    sub.paymentMethod === "debit" || sub.paymentMethod === "credit"
+      ? ` to your ${sub.paymentMethod} card`
+      : "";
   return {
     title: `${sub.name} renews tomorrow`,
     body: sub.autoPay
-      ? `${price} will be charged automatically.`
+      ? `${price} will be charged automatically${card}.`
       : `${price} is due. Remember to pay it.`,
   };
 }

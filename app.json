@@ -2,7 +2,7 @@
   "expo": {
     "name": "Renewa",
     "slug": "renewa",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "renewa",
@@ -45,7 +45,8 @@
       "expo-sqlite",
       "@react-native-community/datetimepicker",
       "expo-font",
-      "expo-status-bar"
+      "expo-status-bar",
+      "expo-iap"
     ],
     "experiments": {
       "typedRoutes": true,
