@@ -58,7 +58,23 @@ export async function purchasePro(): Promise<boolean> {
     iap = await getIap();
   } catch (e) {
     console.warn("StoreKit connection failed", e);
-    showStoreError();
+    showStoreError(e);
+    return false;
+  }
+
+  // StoreKit can only sell a product it has loaded. If Apple returns nothing
+  // (Paid Apps agreement not active, wrong product ID), say so up front.
+  try {
+    const products = (await iap.fetchProducts({
+      skus: [PRO_PRODUCT_ID],
+      type: "in-app",
+    })) as { id: string }[] | null;
+    if (!products?.some((p) => p.id === PRO_PRODUCT_ID)) {
+      showUnavailable();
+      return false;
+    }
+  } catch (e) {
+    showStoreError(e);
     return false;
   }
 
@@ -95,7 +111,7 @@ export async function purchasePro(): Promise<boolean> {
 
     subs.push(
       iap.purchaseErrorListener((error) => {
-        if (!iap.isUserCancelledError(error)) showStoreError();
+        if (!iap.isUserCancelledError(error)) showStoreError(error);
         settle(false);
       }),
     );
@@ -106,7 +122,7 @@ export async function purchasePro(): Promise<boolean> {
         type: "in-app",
       })
       .catch((e) => {
-        if (!iap.isUserCancelledError(e)) showStoreError();
+        if (!iap.isUserCancelledError(e)) showStoreError(e);
         settle(false);
       });
   });
@@ -126,7 +142,7 @@ export async function restorePurchases(): Promise<boolean> {
     return false;
   } catch (e) {
     console.warn("Restore failed", e);
-    showStoreError();
+    showStoreError(e);
     return false;
   }
 }
@@ -147,11 +163,30 @@ async function ownsPro(iap: Iap): Promise<boolean> {
   return (purchases ?? []).some((p) => p.productId === PRO_PRODUCT_ID);
 }
 
-function showStoreError() {
+function showStoreError(error?: unknown) {
   Alert.alert(
     "Couldn't reach the App Store",
-    "Check your connection and try again.",
+    "Check your connection and try again." + devDetails(error),
   );
+}
+
+function showUnavailable() {
+  Alert.alert(
+    "Renewa Pro isn't available right now",
+    "Please try again later." +
+      (__DEV__
+        ? `\n\n[dev] App Store returned no product for "${PRO_PRODUCT_ID}". ` +
+          "Check the Paid Apps agreement is Active and the product ID matches."
+        : ""),
+  );
+}
+
+// Development builds only: Apple's error code and message, since the phone
+// has no console. Never shown to App Store users.
+function devDetails(error: unknown): string {
+  if (!__DEV__ || !error) return "";
+  const e = error as { code?: string; message?: string };
+  return `\n\n[dev] ${e.code ?? "no code"}: ${e.message ?? String(error)}`;
 }
 
 // Expo Go only: simulates the App Store so the flow can be tested
