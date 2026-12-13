@@ -7,13 +7,22 @@ import {
     resetPaidForSubscription,
     setMemberPaid,
 } from "@db/members";
+import { getMemberPhotos } from "@db/memberPhotos";
 import type { Member } from "@db/schema";
+import {
+  chooseMemberPhoto,
+  cleanupUnusedMemberPhotos,
+  removeMemberPhoto,
+} from "@/utils/member-photos";
 
 export function useMembers(subscriptionId: number, managerName: string) {
   const [members, setMembers] = useState<Member[]>([]);
+  // name_key -> photo file, shared across subscriptions (see db/memberPhotos)
+  const [photos, setPhotos] = useState<Record<string, string>>({});
 
   const refresh = useCallback(() => {
     setMembers(getMembers(subscriptionId));
+    setPhotos(getMemberPhotos());
   }, [subscriptionId]);
 
   useEffect(() => {
@@ -40,6 +49,7 @@ export function useMembers(subscriptionId: number, managerName: string) {
       if (remaining.length === 1 && remaining[0].isManager) {
         deleteMember(remaining[0].id);
       }
+      cleanupUnusedMemberPhotos();
       refresh();
     },
     [subscriptionId, refresh],
@@ -58,8 +68,26 @@ export function useMembers(subscriptionId: number, managerName: string) {
     refresh();
   }, [subscriptionId, refresh]);
 
+  const choosePhoto = useCallback(
+    async (name: string) => {
+      if (await chooseMemberPhoto(name)) refresh();
+    },
+    [refresh],
+  );
+
+  const removePhoto = useCallback(
+    (name: string) => {
+      removeMemberPhoto(name);
+      refresh();
+    },
+    [refresh],
+  );
+
   return {
     members,
+    photos,
+    choosePhoto,
+    removePhoto,
     addNewMember,
     removeMember,
     togglePaid,

@@ -116,6 +116,8 @@ The gradient (Vault total, Details hero, Priciest, Selected day, Pro, plan butto
 
 `members` (snake_case columns): id, subscription_id, name, is_manager, paid, created_at. `members.ts` converts rows to the `Member` type with `toMember`.
 
+`member_photos` (1.2): name_key (PRIMARY KEY), file, updated_at. Photos are matched **by name**, not by member row: `photoKey(name)` (trimmed, single spaces, lowercase) in `db/memberPhotos.ts`, so "Ana" on Netflix and Spotify share one photo. `file` is only a file name inside `documents/member-photos/` (the documents path changes between updates; build the URI with `memberPhotoUri`). All file and picker logic is in `utils/member-photos.ts` (`expo-image-picker`, square crop, copied into the app folder). `cleanupUnusedMemberPhotos()` deletes photos whose name no longer has any member; it runs after removing a member and on launch (covers deleted subscriptions). Tap an avatar in Family Sharing to choose or remove a photo (ActionSheet); `InitialsAvatar` takes `photoUri` and falls back to initials.
+
 Database rules:
 
 - Tables are created in `initDatabase()` with `CREATE TABLE IF NOT EXISTS`. Add columns to existing tables with a migration function that checks `PRAGMA table_info` and then runs `ALTER TABLE` (see `migrateAddIconSlugColumn`). Never drop or recreate tables users already have data in.
@@ -134,6 +136,7 @@ Database rules:
 
 - `toMonthlyAmount(sub)` converts to a monthly equivalent (weekly x 4.345, yearly / 12). Vault total, Insights donut, and "priciest" all use it.
 - Totals add amounts across currencies **without conversion**. A known limitation.
+- `constants/currencies.ts` is a curated list (29): 10 worldwide starters, then East, Southeast and South Asia, then the Middle East (OFW countries). **PHP must stay first** (default via `CURRENCIES[0]`). Subscriptions store only the code. Symbols and names come from `Intl` (same data as `formatCurrency`); currencies without a short symbol show their code (AED, CHF).
 - Family splits are computed at render time from the live price (`utils/split.ts`), never stored. Math is in cents; leftover cents go to the manager. The first member added also creates the manager's own row (name from onboarding, "You" if skipped), already marked paid. **Renew resets everyone except the manager to unpaid.**
 
 ## Icons

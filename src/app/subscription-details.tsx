@@ -97,6 +97,9 @@ export default function SubscriptionDetailsScreen() {
   const { name: profileName } = useProfile();
   const {
     members,
+    photos,
+    choosePhoto,
+    removePhoto,
     addNewMember,
     removeMember,
     togglePaid,
@@ -190,6 +193,9 @@ export default function SubscriptionDetailsScreen() {
                 total={sub.amount}
                 currency={sub.currency}
                 members={members}
+                photos={photos}
+                onChoosePhoto={choosePhoto}
+                onRemovePhoto={removePhoto}
                 locked={!isPro}
                 onAddPress={() =>
                   isPro ? setSheetVisible(true) : router.push("/pro?reason=family")

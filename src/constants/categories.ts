@@ -16,5 +16,8 @@ export const CATEGORIES: CategoryOption[] = [
   { name: "Security", icon: "shield-checkmark" },
   { name: "Developer Tools", icon: "code-slash" },
   { name: "Communication", icon: "chatbubbles" },
+  { name: "Bills & Utilities", icon: "receipt" },
+  { name: "Insurance", icon: "umbrella" },
+  { name: "Housing & Loans", icon: "home" },
   { name: "Other", icon: "ellipsis-horizontal" },
 ];

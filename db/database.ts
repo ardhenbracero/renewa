@@ -30,6 +30,14 @@ export function initDatabase() {
     created_at TEXT NOT NULL
   );
   CREATE INDEX IF NOT EXISTS idx_members_subscription ON members(subscription_id);
+
+  -- One photo per member NAME, shared by every subscription that has a
+  -- member with that name. file is a name inside documents/member-photos/.
+  CREATE TABLE IF NOT EXISTS member_photos (
+    name_key TEXT PRIMARY KEY,
+    file TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+  );
   `);
 
   migrateAddIconSlugColumn();

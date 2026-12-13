@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
 
 // Tile colors for initials, also offered as custom-service colors in the picker
 export const AVATAR_COLORS = [
@@ -26,11 +26,23 @@ export function InitialsAvatar({
   name,
   size = 32,
   color,
+  photoUri,
 }: {
   name: string;
   size?: number;
   color?: string; // overrides the name-based color (custom services)
+  photoUri?: string; // member photo; initials are the fallback
 }) {
+  if (photoUri) {
+    return (
+      <Image
+        source={{ uri: photoUri }}
+        style={{ width: size, height: size, borderRadius: size / 2 }}
+        accessibilityLabel={name}
+      />
+    );
+  }
+
   const initials = name
     .trim()
     .split(/\s+/)

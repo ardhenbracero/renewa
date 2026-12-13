@@ -49,6 +49,13 @@ export function addMember(
   );
 }
 
+// Every distinct member name, across all subscriptions
+export function getAllMemberNames(): string[] {
+  return db
+    .getAllSync<{ name: string }>("SELECT DISTINCT name FROM members")
+    .map((r) => r.name);
+}
+
 export function setMemberPaid(id: number, paid: boolean) {
   db.runSync("UPDATE members SET paid = ? WHERE id = ?", [paid ? 1 : 0, id]);
 }

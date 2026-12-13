@@ -2,7 +2,7 @@
   "expo": {
     "name": "Renewa",
     "slug": "renewa",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "renewa",
@@ -46,7 +46,15 @@
       "@react-native-community/datetimepicker",
       "expo-font",
       "expo-status-bar",
-      "expo-iap"
+      "expo-iap",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Renewa uses your photos only to set a picture for a Family Sharing member. Photos stay on your iPhone.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

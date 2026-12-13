@@ -11,6 +11,7 @@ import { AppState } from "react-native";
 import { ProProvider } from "@/context/pro-context";
 import { ProfileProvider, useProfile } from "@/context/profile-context";
 import { syncReminders } from "@/utils/notifications";
+import { cleanupUnusedMemberPhotos } from "@/utils/member-photos";
 import { initDatabase } from "@db/database";
 
 SplashScreen.preventAutoHideAsync();
@@ -25,6 +26,7 @@ function RootNavigator() {
 
   useEffect(() => {
     initDatabase();
+    cleanupUnusedMemberPhotos(); // photos of members whose plan was deleted
     setDbReady(true);
   }, []);
 

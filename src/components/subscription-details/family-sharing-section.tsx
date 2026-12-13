@@ -1,5 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import {
+  ActionSheetIOS,
+  Alert,
+  Pressable,
+  StyleSheet,
+  View,
+} from "react-native";
 
 import { InitialsAvatar } from "@/components/InitialsAvatar";
 import { ThemedText } from "@/components/themed-text";
@@ -8,7 +14,9 @@ import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { formatCurrency } from "@/utils/format";
 import { computeSplit } from "@/utils/split";
+import { photoKey } from "@db/memberPhotos";
 import type { Member } from "@db/schema";
+import { memberPhotoUri } from "@/utils/member-photos";
 
 function StatusChip({ paid, onPress }: { paid: boolean; onPress: () => void }) {
   const styles = useThemedStyles(makeStyles);
@@ -40,6 +48,9 @@ export function FamilySharingSection({
   total,
   currency,
   members,
+  photos,
+  onChoosePhoto,
+  onRemovePhoto,
   onAddPress,
   locked = false,
   onTogglePaid,
@@ -49,6 +60,9 @@ export function FamilySharingSection({
   total: number;
   currency: string;
   members: Member[];
+  photos: Record<string, string>; // name_key -> file (shared by name)
+  onChoosePhoto: (name: string) => void;
+  onRemovePhoto: (name: string) => void;
   onAddPress: () => void;
   locked?: boolean; // Family Sharing needs Pro
   onTogglePaid: (member: Member) => void;
@@ -65,6 +79,26 @@ export function FamilySharingSection({
       { text: "Cancel", style: "cancel" },
       { text: "Remove", style: "destructive", onPress: () => onRemove(m.id) },
     ]);
+  }
+
+  // Tap an avatar: set or remove the photo for everyone with this name
+  function photoOptions(m: Member, hasPhoto: boolean) {
+    const options = hasPhoto
+      ? ["Cancel", "Choose Photo", "Remove Photo"]
+      : ["Cancel", "Choose Photo"];
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        title: m.isManager ? "Your photo" : m.name,
+        message: "Shows on every plan this name is part of.",
+        options,
+        cancelButtonIndex: 0,
+        destructiveButtonIndex: hasPhoto ? 2 : undefined,
+      },
+      (i) => {
+        if (i === 1) onChoosePhoto(m.name);
+        if (i === 2 && hasPhoto) onRemovePhoto(m.name);
+      },
+    );
   }
 
   function confirmReset() {
@@ -143,7 +177,31 @@ export function FamilySharingSection({
                 style={[styles.memberRow, i > 0 && styles.memberDivider]}
                 onPress={() => !m.isManager && confirmRemove(m)}
               >
-                <InitialsAvatar name={m.name} size={44} />
+                {(() => {
+                  const file = photos[photoKey(m.name)];
+                  return (
+                    <Pressable
+                      onPress={() => photoOptions(m, !!file)}
+                      hitSlop={4}
+                      accessibilityLabel={`Photo for ${m.name}`}
+                    >
+                      <InitialsAvatar
+                        name={m.name}
+                        size={44}
+                        photoUri={file ? memberPhotoUri(file) : undefined}
+                      />
+                      {!file && (
+                        <View style={styles.cameraBadge}>
+                          <Ionicons
+                            name="camera"
+                            size={10}
+                            color={theme.textSecondary}
+                          />
+                        </View>
+                      )}
+                    </Pressable>
+                  );
+                })()}
 
                 <View style={{ flex: 1 }}>
                   <View style={styles.nameRow}>
@@ -263,6 +321,20 @@ const makeStyles = (c: ThemeColors) =>
     paidCount: { fontSize: 12, fontWeight: "700", color: c.accentText },
     collected: { fontSize: 12, color: c.textSecondary },
 
+    // Small camera hint on avatars without a photo
+    cameraBadge: {
+      position: "absolute",
+      right: -2,
+      bottom: -2,
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+      backgroundColor: c.surface,
+      borderWidth: 1,
+      borderColor: c.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
     memberRow: {
       flexDirection: "row",
       alignItems: "center",
