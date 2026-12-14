@@ -27,6 +27,7 @@ import { usePro } from "@/context/pro-context";
 import { useAppTheme } from "@/context/theme-context";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { hapticSelection, hapticTap } from "@/utils/haptics";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 
@@ -151,7 +152,11 @@ export function BottomTabBar() {
               <Pressable
                 key={tab.href}
                 style={styles.tab}
-                onPress={() => !active && router.replace(tab.href)}
+                onPress={() => {
+                  if (active) return;
+                  hapticSelection();
+                  router.replace(tab.href);
+                }}
                 accessibilityRole="tab"
                 accessibilityLabel={tab.label}
                 accessibilityState={{ selected: active }}
@@ -169,11 +174,12 @@ export function BottomTabBar() {
       </GlassSurface>
 
       <Pressable
-        onPress={() =>
+        onPress={() => {
+          hapticTap();
           router.push(
             canAddSubscription() ? "/add-subscription" : "/pro?reason=limit",
-          )
-        }
+          );
+        }}
         accessibilityRole="button"
         accessibilityLabel="Add subscription"
       >

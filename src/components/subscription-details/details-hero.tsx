@@ -34,8 +34,8 @@ export function DetailsHero({ sub }: { sub: Subscription }) {
 
   const equivalent =
     sub.billingCycle === "yearly"
-      ? `EQUIVALENT TO ${formatCurrency(toMonthlyAmount(sub), sub.currency)} / MONTH`
-      : `EQUIVALENT TO ${formatCurrency(toMonthlyAmount(sub) * 12, sub.currency)} / YEAR`;
+      ? `About ${formatCurrency(toMonthlyAmount(sub), sub.currency)} a month`
+      : `About ${formatCurrency(toMonthlyAmount(sub) * 12, sub.currency)} a year`;
 
   return (
     <FadeUpGroup step={100}>
@@ -79,7 +79,11 @@ export function DetailsHero({ sub }: { sub: Subscription }) {
           </View>
         </View>
 
-        <ThemedText style={styles.price}>
+        <ThemedText
+          style={styles.price}
+          numberOfLines={1}
+          adjustsFontSizeToFit // large amounts shrink instead of wrapping
+        >
           {formatCurrency(sub.amount, sub.currency)}{" "}
           <ThemedText style={styles.per}>{cycleSuffix(sub)}</ThemedText>
         </ThemedText>
@@ -123,12 +127,19 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   tagText: { fontSize: 11, fontWeight: "600", color: ON_BRAND },
-  price: { fontSize: 20, fontWeight: "800", color: ON_BRAND, marginTop: 22 },
-  per: { fontSize: 15, fontWeight: "500", color: onBrand(0.75) },
+  price: {
+    fontSize: 34,
+    lineHeight: 40,
+    fontWeight: "800",
+    color: ON_BRAND,
+    marginTop: 18,
+  },
+  per: { fontSize: 16, fontWeight: "500", color: onBrand(0.75) },
   equivalent: {
-    fontSize: 11,
-    letterSpacing: 0.8,
-    color: onBrand(0.7),
-    marginTop: 6,
+    fontSize: 13,
+    lineHeight: 18,
+    fontWeight: "500",
+    color: onBrand(0.75),
+    marginTop: 2,
   },
 });

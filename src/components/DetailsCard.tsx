@@ -7,13 +7,23 @@ import { useThemedStyles } from "@/hooks/use-themed-styles";
 export function DetailsSection({
   children,
   last,
+  compact,
 }: {
   children: ReactNode;
   last?: boolean;
+  compact?: boolean; // shorter rows for read-only info (Details screen)
 }) {
   const styles = useThemedStyles(makeStyles);
   return (
-    <View style={[styles.section, last && styles.sectionLast]}>{children}</View>
+    <View
+      style={[
+        styles.section,
+        compact && styles.sectionCompact,
+        last && styles.sectionLast,
+      ]}
+    >
+      {children}
+    </View>
   );
 }
 
@@ -38,6 +48,7 @@ const makeStyles = (c: ThemeColors) =>
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: c.divider,
     },
+    sectionCompact: { paddingVertical: 12 },
     sectionLast: {
       borderBottomWidth: 0,
     },

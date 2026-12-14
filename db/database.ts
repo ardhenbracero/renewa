@@ -38,6 +38,25 @@ export function initDatabase() {
     file TEXT NOT NULL,
     updated_at TEXT NOT NULL
   );
+
+  -- Payment history (1.3): when a cycle closes (Renew or "Reset for next
+  -- cycle"), each member's paid status is saved here before it is reset.
+  -- One row per subscription + member name + month; matched by name like
+  -- member_photos, so history survives removing and re-adding a member.
+  CREATE TABLE IF NOT EXISTS member_payments (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    subscription_id INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    name_key TEXT NOT NULL,
+    cycle_month TEXT NOT NULL,
+    cycle_date TEXT NOT NULL,
+    paid INTEGER NOT NULL,
+    share_amount REAL NOT NULL,
+    currency TEXT NOT NULL,
+    recorded_at TEXT NOT NULL,
+    UNIQUE (subscription_id, name_key, cycle_month)
+  );
+  CREATE INDEX IF NOT EXISTS idx_member_payments_month ON member_payments(cycle_month);
   `);
 
   migrateAddIconSlugColumn();

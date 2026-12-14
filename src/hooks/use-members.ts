@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 
 import {
-    addMember,
-    deleteMember,
-    getMembers,
-    resetPaidForSubscription,
-    setMemberPaid,
+  addMember,
+  deleteMember,
+  getMembers,
+  resetPaidForSubscription,
+  setMemberPaid,
 } from "@db/members";
+import { recordCycle } from "@db/memberPayments";
 import { getMemberPhotos } from "@db/memberPhotos";
 import type { Member } from "@db/schema";
 import {
@@ -14,6 +15,7 @@ import {
   cleanupUnusedMemberPhotos,
   removeMemberPhoto,
 } from "@/utils/member-photos";
+import { computeSplit } from "@/utils/split";
 
 export function useMembers(subscriptionId: number, managerName: string) {
   const [members, setMembers] = useState<Member[]>([]);
@@ -63,10 +65,30 @@ export function useMembers(subscriptionId: number, managerName: string) {
     [refresh],
   );
 
-  const resetPaid = useCallback(() => {
-    resetPaidForSubscription(subscriptionId);
-    refresh();
-  }, [subscriptionId, refresh]);
+  // A billing cycle ends (Renew or "Reset for next cycle"): save who paid to
+  // Payment History, then mark everyone except the manager unpaid.
+  const closeCycle = useCallback(
+    (cycleDate: string, total: number, currency: string) => {
+      const current = getMembers(subscriptionId);
+      const others = current.filter((m) => !m.isManager);
+      if (others.length > 0) {
+        const { shares } = computeSplit(total, current);
+        recordCycle(
+          subscriptionId,
+          cycleDate,
+          currency,
+          others.map((m) => ({
+            name: m.name,
+            paid: m.paid,
+            shareAmount: shares[m.id] ?? 0,
+          })),
+        );
+      }
+      resetPaidForSubscription(subscriptionId);
+      refresh();
+    },
+    [subscriptionId, refresh],
+  );
 
   const choosePhoto = useCallback(
     async (name: string) => {
@@ -91,7 +113,7 @@ export function useMembers(subscriptionId: number, managerName: string) {
     addNewMember,
     removeMember,
     togglePaid,
-    resetPaid,
+    closeCycle,
     refresh,
   };
 }

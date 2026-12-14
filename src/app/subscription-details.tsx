@@ -16,6 +16,7 @@ import type { ThemeColors } from "@/constants/palette";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { formatDate, parseIsoDate, toIsoDate } from "@/utils/date";
+import { hapticSuccess } from "@/utils/haptics";
 import { syncReminders } from "@/utils/notifications";
 import { getNextRenewalAfter, getUpcomingRenewalDate } from "@db/dateLogic";
 import type { Subscription } from "@db/schema";
@@ -85,11 +86,17 @@ export default function SubscriptionDetailsScreen() {
   function handleRenew(origin: ConfettiOrigin) {
     if (!sub || renewed) return;
     const next = getNextRenewalAfter(sub);
+    // Save this cycle to Payment History before the date moves on
+    closeCycle(
+      toIsoDate(getUpcomingRenewalDate(sub)),
+      sub.amount,
+      sub.currency,
+    );
     updateSubscription(sub.id, { nextRenewalDate: toIsoDate(next) });
     syncReminders(); // move the reminder to the new date
-    resetPaid();
     load();
     setRenewed(true);
+    hapticSuccess();
     if (!reduceMotion) setBurst({ key: Date.now(), origin });
     timer.current = setTimeout(() => setRenewed(false), 1800);
   }
@@ -103,7 +110,7 @@ export default function SubscriptionDetailsScreen() {
     addNewMember,
     removeMember,
     togglePaid,
-    resetPaid,
+    closeCycle,
     refresh: refreshMembers,
   } = useMembers(subId, profileName);
   const [sheetVisible, setSheetVisible] = useState(false);
@@ -122,9 +129,14 @@ export default function SubscriptionDetailsScreen() {
       <SafeAreaView style={{ flex: 1 }} edges={["top"]}>
         <View style={styles.header}>
           <Pressable
-            style={styles.headerBtn}
+            style={({ pressed }) => [
+              styles.headerBtn,
+              pressed && styles.pressed,
+            ]}
             onPress={() => router.back()}
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Back"
           >
             <Ionicons name="chevron-back" size={24} color={theme.text} />
           </Pressable>
@@ -132,9 +144,15 @@ export default function SubscriptionDetailsScreen() {
           <ThemedText style={styles.headerTitle}>Details</ThemedText>
 
           <Pressable
-            style={[styles.headerBtn, { alignItems: "flex-end" }]}
+            style={({ pressed }) => [
+              styles.headerBtn,
+              { alignItems: "flex-end" },
+              pressed && styles.pressed,
+            ]}
             onPress={() => sub && router.push(`/add-subscription?id=${sub.id}`)}
             hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel="Edit subscription"
           >
             <Ionicons name="create-outline" size={22} color={theme.text} />
           </Pressable>
@@ -155,29 +173,26 @@ export default function SubscriptionDetailsScreen() {
 
             <DetailsCard>
               <FadeUpGroup step={100}>
-                <DetailsSection>
+                <DetailsSection compact>
                   <InfoRow
                     label="STARTED"
                     value={formatDate(parseIsoDate(sub.startDate.slice(0, 10)))}
                   />
                 </DetailsSection>
-                <DetailsSection>
+                <DetailsSection compact>
                   <InfoRow
                     label="NEXT RENEWAL"
                     value={formatDate(getUpcomingRenewalDate(sub), true)}
                   />
                 </DetailsSection>
-                <DetailsSection>
+                <DetailsSection compact>
                   <InfoRow label="BILLING CYCLE" value={cycleLabel(sub)} />
                 </DetailsSection>
-                <DetailsSection>
+                <DetailsSection compact last>
                   <InfoRow
                     label="PAID FROM"
                     value={paymentMethodLabel(sub.paymentMethod)}
                   />
-                </DetailsSection>
-                <DetailsSection last>
-                  <InfoRow label="CATEGORY" value={sub.category} />
                 </DetailsSection>
               </FadeUpGroup>
             </DetailsCard>
@@ -198,11 +213,16 @@ export default function SubscriptionDetailsScreen() {
                 onRemovePhoto={removePhoto}
                 locked={!isPro}
                 onAddPress={() =>
-                  isPro ? setSheetVisible(true) : router.push("/pro?reason=family")
+                  isPro
+                    ? setSheetVisible(true)
+                    : router.push("/pro?reason=family")
                 }
                 onTogglePaid={togglePaid}
                 onRemove={removeMember}
-                onReset={resetPaid}
+                onReset={() =>
+                  closeCycle(toIsoDate(new Date()), sub.amount, sub.currency)
+                }
+                onHistoryPress={() => router.push("/payment-history")}
               />
             </FadeUpGroup>
             {sub && (
@@ -246,6 +266,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     headerBtn: { width: 40, height: 40, justifyContent: "center" },
     headerTitle: { fontSize: 17, fontWeight: "700", color: c.text },
+    pressed: { opacity: 0.6 },
     content: { paddingBottom: 40 },
     infoRow: {
       flexDirection: "row",
@@ -254,10 +275,10 @@ const makeStyles = (c: ThemeColors) =>
       gap: 16,
     },
     infoLabel: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: "700",
       letterSpacing: 0.5,
-      color: c.textTertiary,
+      color: c.textSecondary, // textTertiary was below 4.5:1 contrast
     },
     infoValue: {
       flexShrink: 1,

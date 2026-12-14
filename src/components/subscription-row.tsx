@@ -18,11 +18,16 @@ export function SubscriptionRow({
   const styles = useThemedStyles(makeStyles);
   const router = useRouter();
   const renewalDate = getUpcomingRenewalDate(subscription);
+  const price = formatCurrency(subscription.amount, subscription.currency);
 
   return (
     <Pressable
-      style={styles.row}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       onPress={() => router.push(`/subscription-details?id=${subscription.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${subscription.name}, ${price} ${cycleLabel(
+        subscription.billingCycle,
+      )}, renews ${formatShortDate(renewalDate)}`}
     >
       <ServiceIcon name={subscription.name} iconSlug={subscription.iconSlug} />
       <View style={styles.meta}>
@@ -34,9 +39,7 @@ export function SubscriptionRow({
         </ThemedText>
       </View>
       <View style={styles.pricing}>
-        <ThemedText type="default">
-          {formatCurrency(subscription.amount, subscription.currency)}
-        </ThemedText>
+        <ThemedText type="default">{price}</ThemedText>
         <ThemedText type="small" themeColor="textSecondary">
           {cycleLabel(subscription.billingCycle)}
         </ThemedText>
@@ -63,6 +66,7 @@ const makeStyles = (c: ThemeColors) =>
       shadowRadius: 12,
       elevation: c.cardElevation,
     },
+    pressed: { opacity: 0.7 },
     meta: {
       flex: 1,
       gap: 2,

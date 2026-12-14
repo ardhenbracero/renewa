@@ -80,6 +80,7 @@ function RootNavigator() {
             }}
           />
           <Stack.Screen name="subscription-details" />
+          <Stack.Screen name="payment-history" />
           <Stack.Screen name="pro" options={{ presentation: "modal" }} />
         </Stack.Protected>
       </Stack>

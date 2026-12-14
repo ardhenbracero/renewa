@@ -13,19 +13,38 @@ import type { ThemeColors } from "@/constants/palette";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { formatCurrency } from "@/utils/format";
+import { hapticTap } from "@/utils/haptics";
 import { computeSplit } from "@/utils/split";
 import { photoKey } from "@db/memberPhotos";
 import type { Member } from "@db/schema";
 import { memberPhotoUri } from "@/utils/member-photos";
 
-function StatusChip({ paid, onPress }: { paid: boolean; onPress: () => void }) {
+function StatusChip({
+  paid,
+  name,
+  onPress,
+}: {
+  paid: boolean;
+  name: string;
+  onPress: () => void;
+}) {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
   return (
     <Pressable
-      style={[styles.chip, paid ? styles.chipPaid : styles.chipUnpaid]}
-      onPress={onPress}
-      hitSlop={6}
+      style={({ pressed }) => [
+        styles.chip,
+        paid ? styles.chipPaid : styles.chipUnpaid,
+        pressed && styles.pressed,
+      ]}
+      onPress={() => {
+        hapticTap();
+        onPress();
+      }}
+      hitSlop={8} // chip is ~30pt tall; this brings the target past 44pt
+      accessibilityRole="button"
+      accessibilityLabel={`${name}, ${paid ? "paid" : "unpaid"}`}
+      accessibilityHint={paid ? "Marks as unpaid" : "Marks as paid"}
     >
       <ThemedText
         style={[
@@ -56,6 +75,7 @@ export function FamilySharingSection({
   onTogglePaid,
   onRemove,
   onReset,
+  onHistoryPress,
 }: {
   total: number;
   currency: string;
@@ -68,6 +88,7 @@ export function FamilySharingSection({
   onTogglePaid: (member: Member) => void;
   onRemove: (id: number) => void;
   onReset: () => void;
+  onHistoryPress: () => void;
 }) {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
@@ -104,7 +125,7 @@ export function FamilySharingSection({
   function confirmReset() {
     Alert.alert(
       "Reset for next cycle?",
-      "Everyone except you will be marked as unpaid.",
+      "Everyone except you will be marked as unpaid. Who paid this cycle is saved to Payment History.",
       [
         { text: "Cancel", style: "cancel" },
         { text: "Reset", onPress: onReset },
@@ -117,7 +138,12 @@ export function FamilySharingSection({
       <View style={styles.headerRow}>
         <ThemedText style={styles.label}>FAMILY SHARING</ThemedText>
         {members.length > 0 && (
-          <Pressable onPress={onAddPress} hitSlop={8}>
+          <Pressable
+            onPress={onAddPress}
+            hitSlop={12}
+            style={({ pressed }) => pressed && styles.pressed}
+            accessibilityRole="button"
+          >
             <ThemedText style={styles.addLink}>
               {locked ? "+ Add member (Pro)" : "+ Add member"}
             </ThemedText>
@@ -133,8 +159,20 @@ export function FamilySharingSection({
           <ThemedText style={styles.emptySub}>
             Split the cost and keep track of who has paid you.
           </ThemedText>
-          <Pressable style={styles.emptyButton} onPress={onAddPress}>
-            <Ionicons name="person-add-outline" size={16} color={theme.accentText} />
+          <Pressable
+            style={({ pressed }) => [
+              styles.emptyButton,
+              pressed && styles.pressed,
+            ]}
+            onPress={onAddPress}
+            accessibilityRole="button"
+            accessibilityLabel={locked ? "Add member, needs Pro" : "Add member"}
+          >
+            <Ionicons
+              name="person-add-outline"
+              size={16}
+              color={theme.accentText}
+            />
             <ThemedText style={styles.emptyButtonText}>Add member</ThemedText>
             {locked && (
               <View style={styles.proTag}>
@@ -174,8 +212,15 @@ export function FamilySharingSection({
             {members.map((m, i) => (
               <Pressable
                 key={m.id}
-                style={[styles.memberRow, i > 0 && styles.memberDivider]}
+                style={({ pressed }) => [
+                  styles.memberRow,
+                  i > 0 && styles.memberDivider,
+                  pressed && !m.isManager && styles.rowPressed,
+                ]}
                 onPress={() => !m.isManager && confirmRemove(m)}
+                accessibilityHint={
+                  m.isManager ? undefined : "Removes from this split"
+                }
               >
                 {(() => {
                   const file = photos[photoKey(m.name)];
@@ -221,15 +266,56 @@ export function FamilySharingSection({
                   </ThemedText>
                 </View>
 
-                <StatusChip paid={m.paid} onPress={() => onTogglePaid(m)} />
+                <StatusChip
+                  paid={m.paid}
+                  name={m.isManager ? "You" : m.name}
+                  onPress={() => onTogglePaid(m)}
+                />
               </Pressable>
             ))}
           </View>
 
           <Pressable
+            style={({ pressed }) => [
+              styles.card,
+              styles.historyRow,
+              pressed && styles.rowPressed,
+            ]}
+            onPress={onHistoryPress}
+            accessibilityRole="button"
+            accessibilityLabel="Payment history"
+            accessibilityHint="Shows who paid each month this year"
+          >
+            <View style={styles.historyIcon}>
+              <Ionicons
+                name="calendar-clear-outline"
+                size={18}
+                color={theme.accentText}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <ThemedText style={styles.historyTitle}>
+                Payment history
+              </ThemedText>
+              <ThemedText style={styles.historySub}>
+                See who paid each month
+              </ThemedText>
+            </View>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={theme.textTertiary}
+            />
+          </Pressable>
+
+          <Pressable
             onPress={confirmReset}
             hitSlop={8}
-            style={styles.resetWrap}
+            style={({ pressed }) => [
+              styles.resetWrap,
+              pressed && styles.pressed,
+            ]}
+            accessibilityRole="button"
           >
             <ThemedText style={styles.reset}>Reset for next cycle</ThemedText>
           </Pressable>
@@ -248,12 +334,15 @@ const makeStyles = (c: ThemeColors) =>
       alignItems: "center",
       marginBottom: 10,
     },
+    // Matches the info labels on the details card
     label: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: "700",
       letterSpacing: 0.5,
-      color: c.textTertiary,
+      color: c.textSecondary,
     },
+    pressed: { opacity: 0.6 },
+    rowPressed: { backgroundColor: c.surfaceMuted },
     addLink: { fontSize: 13, fontWeight: "700", color: c.accentText },
 
     card: {
@@ -376,6 +465,26 @@ const makeStyles = (c: ThemeColors) =>
     chipTextPaid: { color: c.greenText },
     chipTextUnpaid: { color: c.amberText },
 
-    resetWrap: { alignSelf: "center", marginTop: 6 },
-    reset: { fontSize: 13, color: c.textTertiary, textDecorationLine: "underline" },
+    historyRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      paddingVertical: 14,
+    },
+    historyIcon: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      backgroundColor: c.accentSoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    historyTitle: { fontSize: 15, fontWeight: "700", color: c.text },
+    historySub: { fontSize: 13, color: c.textSecondary, marginTop: 1 },
+    resetWrap: { alignSelf: "center", marginTop: 2, paddingVertical: 10 },
+    reset: {
+      fontSize: 13,
+      color: c.textSecondary,
+      textDecorationLine: "underline",
+    },
   });

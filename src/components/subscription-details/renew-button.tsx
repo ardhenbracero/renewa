@@ -36,9 +36,19 @@ export function RenewButton({
     <View style={styles.wrapper}>
       <Pressable
         ref={buttonRef}
-        style={[styles.button, renewed && styles.buttonSuccess]}
+        style={({ pressed }) => [
+          styles.button,
+          renewed && styles.buttonSuccess,
+          pressed && styles.pressed,
+        ]}
         onPress={handlePress}
         disabled={renewed}
+        accessibilityRole="button"
+        accessibilityLabel={renewed ? "Renewed" : "Renew"}
+        accessibilityHint={
+          renewed ? undefined : `Moves next renewal to ${nextDateLabel}`
+        }
+        accessibilityState={{ disabled: renewed }}
       >
         <Ionicons
           name={renewed ? "checkmark-circle" : "refresh"}
@@ -88,7 +98,8 @@ const makeStyles = (c: ThemeColors) =>
       elevation: 4,
     },
     buttonSuccess: { backgroundColor: SUCCESS, shadowColor: SUCCESS },
+    pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
     label: { color: c.onAccent, fontSize: 16, fontWeight: "700" },
-    helper: { fontSize: 13, color: c.textTertiary },
+    helper: { fontSize: 13, color: c.textSecondary },
     helperDate: { fontSize: 13, fontWeight: "700", color: c.text },
   });

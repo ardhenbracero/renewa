@@ -1,4 +1,5 @@
 import db from "./database";
+import { deletePaymentsForSubscription } from "./memberPayments";
 import { deleteMembersForSubscription } from "./members";
 import { NewSubscription, Subscription } from "./schema";
 
@@ -78,6 +79,7 @@ export function updateSubscription(
 
 export function deleteSubscription(id: number): void {
   deleteMembersForSubscription(id);
+  deletePaymentsForSubscription(id);
   db.runSync("DELETE FROM subscriptions WHERE id = ?", [id]);
 }
 

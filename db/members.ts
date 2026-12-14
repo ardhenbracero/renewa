@@ -49,6 +49,22 @@ export function addMember(
   );
 }
 
+// Every non-manager member with their subscription's name (Payment History)
+export function getAllSharedMembers(): (Member & {
+  subscriptionName: string;
+})[] {
+  const rows = db.getAllSync<MemberRow & { subscription_name: string }>(
+    `SELECT m.*, s.name AS subscription_name
+     FROM members m JOIN subscriptions s ON s.id = m.subscription_id
+     WHERE m.is_manager = 0
+     ORDER BY m.id`,
+  );
+  return rows.map((r) => ({
+    ...toMember(r),
+    subscriptionName: r.subscription_name,
+  }));
+}
+
 // Every distinct member name, across all subscriptions
 export function getAllMemberNames(): string[] {
   return db

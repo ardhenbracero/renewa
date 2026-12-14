@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import {
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    Pressable,
-    StyleSheet,
-    TextInput,
-    View,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
 } from "react-native";
 
 import { InitialsAvatar } from "@/components/InitialsAvatar";
@@ -96,6 +96,8 @@ export function AddMemberSheet({
             style={[styles.button, !canAdd && styles.buttonDisabled]}
             disabled={!canAdd}
             onPress={submit}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !canAdd }}
           >
             <ThemedText style={styles.buttonText}>Add member</ThemedText>
           </Pressable>

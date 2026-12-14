@@ -9,6 +9,7 @@ import { AppearanceCard } from "@/components/settings/appearance-card";
 import { EditNameSheet } from "@/components/settings/edit-name-sheet";
 import { FamilyPromoCard } from "@/components/settings/family-promo-card";
 import { NotificationsCard } from "@/components/settings/notifications-card";
+import { PaymentHistoryCard } from "@/components/settings/payment-history-card";
 import { PlanCard } from "@/components/settings/plan-card";
 import { ProfileCard } from "@/components/settings/profile-card";
 import { ScreenHeader } from "@/components/screen-header";
@@ -52,6 +53,8 @@ export default function SettingsScreen() {
             <PlanCard activeCount={subscriptions.length} />
 
             <FamilyPromoCard />
+
+            <PaymentHistoryCard />
 
             <AppearanceCard />
 

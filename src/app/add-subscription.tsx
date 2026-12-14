@@ -29,6 +29,7 @@ import { useAppTheme } from "@/context/theme-context";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { toIsoDate } from "@/utils/date";
+import { hapticSuccess } from "@/utils/haptics";
 import { syncReminders } from "@/utils/notifications";
 import { BillingCycle, NewSubscription, PaymentMethod } from "@db/schema";
 import {
@@ -159,6 +160,7 @@ export default function AddSubscriptionScreen() {
       addSubscription(payload);
     }
     syncReminders();
+    hapticSuccess(); // only reached after validation passed
 
     router.back();
   }

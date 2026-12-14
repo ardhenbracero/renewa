@@ -38,7 +38,7 @@ const makeStyles = (c: ThemeColors) =>
     subtitle: {
       fontSize: 13,
       lineHeight: 18,
-      color: c.textTertiary,
+      color: c.textSecondary, // textTertiary was below 4.5:1 contrast
       marginTop: 2,
     },
   });

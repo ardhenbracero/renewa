@@ -16,68 +16,85 @@ export function RenewingSoonSection({ renewingSoon }: { renewingSoon: any[] }) {
     <View style={styles.wrapper}>
       <View style={styles.headerRow}>
         <ThemedText style={styles.sectionTitle}>Renewing soon</ThemedText>
-        <View style={styles.countPill}>
-          <ThemedText style={styles.countPillText}>
-            {renewingSoon.length} this week
-          </ThemedText>
-        </View>
+        {renewingSoon.length > 0 && (
+          <View style={styles.countPill}>
+            <ThemedText style={styles.countPillText}>
+              {renewingSoon.length} this week
+            </ThemedText>
+          </View>
+        )}
       </View>
 
-      <FlatList
-        data={renewingSoon}
-        keyExtractor={(item) => String(item.id)}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
-        renderItem={({ item }) => {
-          const days = daysUntil(getUpcomingRenewalDate(item));
-          const isUrgent = days <= 0;
-          const dueLabel =
-            days <= 0 ? "Today" : days === 1 ? "1 day" : `${days} days`;
+      {renewingSoon.length === 0 ? (
+        <ThemedText type="small" themeColor="textSecondary">
+          Nothing renews in the next 7 days.
+        </ThemedText>
+      ) : (
+        <FlatList
+          data={renewingSoon}
+          keyExtractor={(item) => String(item.id)}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.row}
+          // Room for the card shadow, which the horizontal list would clip
+          style={styles.list}
+          renderItem={({ item }) => {
+            const days = daysUntil(getUpcomingRenewalDate(item));
+            const isUrgent = days <= 0;
+            const dueLabel =
+              days <= 0 ? "Today" : days === 1 ? "1 day" : `${days} days`;
+            const price = formatCurrency(item.amount, item.currency);
 
-          return (
-            <Pressable
-              style={styles.card}
-              onPress={() => router.push(`/subscription-details?id=${item.id}`)}
-            >
-              <View style={styles.titleRow}>
-                <ServiceIcon
-                  name={item.name}
-                  iconSlug={item.iconSlug}
-                  size={36}
-                />
-
-                <View
-                  style={[styles.duePill, isUrgent && styles.duePillUrgent]}
-                >
-                  <ThemedText
-                    style={[
-                      styles.duePillText,
-                      isUrgent && styles.duePillTextUrgent,
-                    ]}
+            return (
+              <Pressable
+                style={({ pressed }) => [
+                  styles.card,
+                  pressed && styles.pressed,
+                ]}
+                onPress={() =>
+                  router.push(`/subscription-details?id=${item.id}`)
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`${item.name}, ${price}, renews ${
+                  isUrgent ? "today" : `in ${dueLabel}`
+                }`}
+              >
+                <View style={styles.titleRow}>
+                  <ServiceIcon
+                    name={item.name}
+                    iconSlug={item.iconSlug}
+                    size={36}
+                  />
+                  <View
+                    style={[styles.duePill, isUrgent && styles.duePillUrgent]}
                   >
-                    {dueLabel}
+                    <ThemedText
+                      style={[
+                        styles.duePillText,
+                        isUrgent && styles.duePillTextUrgent,
+                      ]}
+                    >
+                      {dueLabel}
+                    </ThemedText>
+                  </View>
+                </View>
+
+                <View style={styles.info}>
+                  <ThemedText style={styles.name} numberOfLines={1}>
+                    {item.name}
+                  </ThemedText>
+                  <ThemedText style={styles.nameCategory} numberOfLines={1}>
+                    {item.category}
+                  </ThemedText>
+                  <ThemedText style={styles.amount} numberOfLines={1}>
+                    {price}
                   </ThemedText>
                 </View>
-              </View>
-
-              <ThemedText style={styles.name} numberOfLines={1}>
-                {item.name}
-              </ThemedText>
-              <ThemedText style={styles.nameCategory}>
-                {item.category}
-              </ThemedText>
-              <View style={styles.hr} />
-              <View style={styles.titleRow}>
-                <ThemedText style={styles.cost}> cost </ThemedText>
-                <ThemedText style={styles.amount}>
-                  {formatCurrency(item.amount, item.currency)}
-                </ThemedText>
-              </View>
-            </Pressable>
-          );
-        }}
-      />
+              </Pressable>
+            );
+          }}
+        />
+      )}
     </View>
   );
 }
@@ -87,36 +104,39 @@ const makeStyles = (c: ThemeColors) =>
     wrapper: { marginBottom: 24 },
     headerRow: {
       flexDirection: "row",
-      gap: 15,
-      alignItems: "baseline",
+      gap: 12,
+      alignItems: "center",
       marginBottom: 12,
     },
+    // Same style as "All subscriptions" in index.tsx
     sectionTitle: {
       fontSize: 16,
+      lineHeight: 22,
       fontWeight: "700",
       color: c.text,
-      marginBottom: 12,
     },
+    list: { marginBottom: -12 },
     row: {
       gap: 12,
+      paddingBottom: 12,
     },
     card: {
       width: 140,
-      height: 140,
-      borderWidth: 1,
-      borderColor: c.border,
+      minHeight: 140, // grows with larger text sizes instead of clipping
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: c.cardBorder,
       backgroundColor: c.surface,
-      borderRadius: 18,
-      padding: 10,
+      borderRadius: 24,
+      padding: 14,
+      gap: 12,
       justifyContent: "space-between",
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 4 },
       shadowOpacity: c.shadowOpacity,
       shadowRadius: 10,
       elevation: c.cardElevation,
-      marginBottom: 15,
     },
-
+    pressed: { opacity: 0.7 },
     countPill: {
       backgroundColor: c.accentSoft,
       borderRadius: 30,
@@ -126,34 +146,36 @@ const makeStyles = (c: ThemeColors) =>
     countPillText: {
       color: c.accentText,
       fontSize: 12,
+      lineHeight: 16,
       fontWeight: "600",
     },
+    info: { gap: 2 },
     name: {
-      fontSize: 13,
+      fontSize: 14,
+      lineHeight: 18,
       fontWeight: "700",
       color: c.text,
     },
-    amount: {
-      fontSize: 12,
-      color: c.text,
-    },
-    cost: {
-      fontSize: 12,
-      color: c.textSecondary,
-    },
     nameCategory: {
       fontSize: 12,
-      lineHeight: 15,
+      lineHeight: 16,
       color: c.textSecondary,
+    },
+    amount: {
+      fontSize: 14,
+      lineHeight: 18,
+      fontWeight: "600",
+      color: c.text,
+      marginTop: 4,
     },
     duePill: {
       alignSelf: "flex-start",
       backgroundColor: c.amberSoft,
-      borderWidth: 2,
+      borderWidth: 1,
       borderColor: c.amberBorder,
       borderRadius: 30,
       paddingHorizontal: 8,
-      paddingVertical: 1,
+      paddingVertical: 2,
     },
     duePillUrgent: {
       backgroundColor: c.redSoft,
@@ -161,6 +183,7 @@ const makeStyles = (c: ThemeColors) =>
     },
     duePillText: {
       fontSize: 12,
+      lineHeight: 16,
       fontWeight: "600",
       color: c.amberText,
     },
@@ -168,12 +191,8 @@ const makeStyles = (c: ThemeColors) =>
       color: c.redText,
     },
     titleRow: {
-      display: "flex",
       flexDirection: "row",
       justifyContent: "space-between",
-    },
-    hr: {
-      borderBottomColor: c.border,
-      borderBottomWidth: 1,
+      alignItems: "flex-start",
     },
   });
