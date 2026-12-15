@@ -28,9 +28,10 @@ import { usePro } from "@/context/pro-context";
 import { useAppTheme } from "@/context/theme-context";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
-import { toIsoDate } from "@/utils/date";
+import { parseIsoDate, toIsoDate } from "@/utils/date";
 import { hapticSuccess } from "@/utils/haptics";
 import { syncReminders } from "@/utils/notifications";
+import { addBillingCycles, isTrialActive } from "@db/dateLogic";
 import { BillingCycle, NewSubscription, PaymentMethod } from "@db/schema";
 import {
   addSubscription,
@@ -55,6 +56,25 @@ function todayIso(): string {
   return toIsoDate(new Date());
 }
 
+// One billing cycle from today: what picking a frequency fills in
+function suggestedRenewal(cycle: BillingCycle, customDays: number): string {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return toIsoDate(addBillingCycles(today, cycle, customDays));
+}
+
+// Hint under the date while it's still the suggested one
+function suggestionHint(cycle: BillingCycle, customDays: number): string {
+  const span = {
+    weekly: "1 week",
+    biweekly: "2 weeks",
+    monthly: "1 month",
+    yearly: "1 year",
+    custom: `${customDays} ${customDays === 1 ? "day" : "days"}`,
+  }[cycle];
+  return `${span} from today · tap to change`;
+}
+
 function isValidIsoDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(new Date(value).getTime());
 }
@@ -74,7 +94,17 @@ export default function AddSubscriptionScreen() {
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [billingCycle, setBillingCycle] = useState<BillingCycle>("monthly");
   const [customIntervalDays, setCustomIntervalDays] = useState("30");
-  const [nextRenewalDate, setNextRenewalDate] = useState(todayIso());
+  // New subscriptions start one month out (the default frequency)
+  const [nextRenewalDate, setNextRenewalDate] = useState(() =>
+    suggestedRenewal("monthly", 30),
+  );
+  // True while the date is the one filled in from the frequency; picking a
+  // date yourself turns it off (until the frequency changes again)
+  const [dateSuggested, setDateSuggested] = useState(!isEditing);
+  // Editing: the stored date and billing day, so saving without touching the
+  // date keeps a remembered day (e.g. 31 while the date shows Feb 28)
+  const [loadedDate, setLoadedDate] = useState<string | null>(null);
+  const [loadedBillingDay, setLoadedBillingDay] = useState<number | null>(null);
   // Set once when the subscription is created; editing keeps the original
   const [startDate, setStartDate] = useState(todayIso());
   const [isTrial, setIsTrial] = useState(false);
@@ -98,8 +128,11 @@ export default function AddSubscriptionScreen() {
         setBillingCycle(existing.billingCycle);
         setCustomIntervalDays(String(existing.customIntervalDays ?? 30));
         setNextRenewalDate(existing.nextRenewalDate.slice(0, 10));
+        setLoadedDate(existing.nextRenewalDate.slice(0, 10));
+        setLoadedBillingDay(existing.billingDay);
         setStartDate(existing.startDate);
-        setIsTrial(existing.isTrial);
+        // An old trial whose end date has passed loads as "off", so saving clears it
+        setIsTrial(isTrialActive(existing));
         setAutoPay(existing.autoPay);
         setNotes(existing.notes ?? "");
         setIconSlug(existing.iconSlug ?? null);
@@ -145,13 +178,18 @@ export default function AddSubscriptionScreen() {
       category,
       notes: notes.trim() || null,
       isTrial,
-      trialConvertsAt: null,
+      // The trial ends on its first charge, the next renewal date
+      trialConvertsAt: isTrial ? nextRenewalDate : null,
       autoPay,
       startDate,
       nextRenewalDate,
       status: "active",
       iconSlug,
       paymentMethod,
+      billingDay:
+        nextRenewalDate === loadedDate && loadedBillingDay != null
+          ? loadedBillingDay
+          : parseIsoDate(nextRenewalDate).getDate(),
     };
 
     if (isEditing) {
@@ -237,7 +275,14 @@ export default function AddSubscriptionScreen() {
         <DetailsSection>
           <BillingFrequencySection
             value={billingCycle}
-            onChange={setBillingCycle}
+            onChange={(cycle) => {
+              setBillingCycle(cycle);
+              // Linked: the next renewal moves to one cycle from today
+              setNextRenewalDate(
+                suggestedRenewal(cycle, Number(customIntervalDays) || 30),
+              );
+              setDateSuggested(true);
+            }}
           />
         </DetailsSection>
 
@@ -250,7 +295,14 @@ export default function AddSubscriptionScreen() {
                 keyboardAppearance={scheme}
                 keyboardType="number-pad"
                 value={customIntervalDays}
-                onChangeText={setCustomIntervalDays}
+                onChangeText={(text) => {
+                  setCustomIntervalDays(text);
+                  const days = Number(text);
+                  // Keep a suggested date in step with the number of days
+                  if (dateSuggested && days > 0) {
+                    setNextRenewalDate(suggestedRenewal("custom", days));
+                  }
+                }}
               />
             </Field>
           </DetailsSection>
@@ -259,7 +311,15 @@ export default function AddSubscriptionScreen() {
         <DetailsSection>
           <NextRenewalDateSection
             date={nextRenewalDate}
-            onChangeDate={setNextRenewalDate}
+            onChangeDate={(iso) => {
+              setNextRenewalDate(iso);
+              setDateSuggested(false);
+            }}
+            hint={
+              dateSuggested
+                ? suggestionHint(billingCycle, Number(customIntervalDays) || 30)
+                : undefined
+            }
           />
         </DetailsSection>
         <DetailsSection>

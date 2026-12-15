@@ -1,12 +1,16 @@
 import { ThemedText } from "@/components/themed-text";
 import type { ThemeColors } from "@/constants/palette";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import type { BillingCycle } from "@db/schema";
 import { Pressable, StyleSheet, View } from "react-native";
 
-export type BillingCycle = "weekly" | "monthly" | "yearly" | "custom";
+export type { BillingCycle };
 
-const CYCLES: { value: BillingCycle; label: string }[] = [
+// Five fit in one row at 12px ("2 Weeks" rather than "Bi-weekly", which
+// would be cut off on smaller iPhones)
+const CYCLES: { value: BillingCycle; label: string; a11y?: string }[] = [
   { value: "weekly", label: "Weekly" },
+  { value: "biweekly", label: "2 Weeks", a11y: "Every 2 weeks" },
   { value: "monthly", label: "Monthly" },
   { value: "yearly", label: "Yearly" },
   { value: "custom", label: "Custom" },
@@ -33,8 +37,14 @@ export function BillingFrequencySection({
               key={c.value}
               style={[styles.segment, selected && styles.segmentSelected]}
               onPress={() => onChange(c.value)}
+              accessibilityRole="button"
+              accessibilityLabel={c.a11y ?? c.label}
+              accessibilityState={{ selected }}
             >
               <ThemedText
+                numberOfLines={1}
+                adjustsFontSizeToFit // shrinks a little rather than cutting off
+                minimumFontScale={0.85}
                 style={[
                   styles.segmentText,
                   selected && styles.segmentTextSelected,
@@ -69,6 +79,7 @@ const makeStyles = (c: ThemeColors) =>
     segment: {
       flex: 1,
       paddingVertical: 8,
+      paddingHorizontal: 2,
       borderRadius: 9,
       alignItems: "center",
     },
@@ -81,7 +92,7 @@ const makeStyles = (c: ThemeColors) =>
       elevation: 3,
     },
     segmentText: {
-      fontSize: 13,
+      fontSize: 12,
       fontWeight: "600",
       color: c.textSecondary,
     },

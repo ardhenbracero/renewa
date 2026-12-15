@@ -61,6 +61,7 @@ export function initDatabase() {
 
   migrateAddIconSlugColumn();
   migrateAddPaymentMethodColumn();
+  migrateAddBillingDayColumn();
 }
 
 function migrateAddIconSlugColumn() {
@@ -80,6 +81,17 @@ function migrateAddPaymentMethodColumn() {
   const hasPaymentMethod = columns.some((col) => col.name === "paymentMethod");
   if (!hasPaymentMethod) {
     db.execSync("ALTER TABLE subscriptions ADD COLUMN paymentMethod TEXT;");
+  }
+}
+
+// 1.4: remembers the billing day of month (see Subscription.billingDay).
+// Left null on existing rows; the stored renewal date's day is the fallback.
+function migrateAddBillingDayColumn() {
+  const columns = db.getAllSync<{ name: string }>(
+    "PRAGMA table_info(subscriptions);",
+  );
+  if (!columns.some((col) => col.name === "billingDay")) {
+    db.execSync("ALTER TABLE subscriptions ADD COLUMN billingDay INTEGER;");
   }
 }
 

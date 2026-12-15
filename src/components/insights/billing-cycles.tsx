@@ -31,6 +31,13 @@ const META = {
     color: "accentText",
     unit: "/ wk",
   },
+  biweekly: {
+    label: "2 WEEKS",
+    icon: "repeat",
+    tint: "accentSoft",
+    color: "accentText",
+    unit: "/ 2 wks",
+  },
   custom: {
     label: "CUSTOM",
     icon: "options-outline",
@@ -47,8 +54,9 @@ export function BillingCycles({
 }) {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
-  // Custom only appears once someone actually uses it
+  // 2 Weeks and Custom only appear once someone actually uses them
   const keys: BillingCycle[] = ["monthly", "yearly", "weekly"];
+  if (summary.biweekly.count > 0) keys.push("biweekly");
   if (summary.custom.count > 0) keys.push("custom");
 
   const perRow = keys.length === 4 ? 2 : 3;
@@ -66,9 +74,16 @@ export function BillingCycles({
             return (
               <View key={key} style={styles.card}>
                 <View
-                  style={[styles.iconBadge, { backgroundColor: theme[meta.tint] }]}
+                  style={[
+                    styles.iconBadge,
+                    { backgroundColor: theme[meta.tint] },
+                  ]}
                 >
-                  <Ionicons name={meta.icon} size={14} color={theme[meta.color]} />
+                  <Ionicons
+                    name={meta.icon}
+                    size={14}
+                    color={theme[meta.color]}
+                  />
                 </View>
                 <ThemedText style={styles.label}>{meta.label}</ThemedText>
                 <ThemedText style={styles.count}>{count}</ThemedText>

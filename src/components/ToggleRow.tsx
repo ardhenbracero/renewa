@@ -13,18 +13,20 @@ export function ToggleRow({
   subtitle,
   value,
   onValueChange,
+  disabled = false,
 }: {
   icon: ComponentProps<typeof Ionicons>["name"];
   label: string;
   subtitle?: string;
   value: boolean;
   onValueChange: (value: boolean) => void;
+  disabled?: boolean;
 }) {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
 
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, disabled && styles.disabled]}>
       <View style={styles.badge}>
         <Ionicons name={icon} size={16} color={theme.accentText} />
       </View>
@@ -39,6 +41,7 @@ export function ToggleRow({
       <Switch
         value={value}
         onValueChange={onValueChange}
+        disabled={disabled}
         trackColor={{ false: theme.border, true: theme.accent }}
         thumbColor={theme.onAccent}
         ios_backgroundColor={theme.border}
@@ -50,6 +53,7 @@ export function ToggleRow({
 const makeStyles = (c: ThemeColors) =>
   StyleSheet.create({
     row: { flexDirection: "row", alignItems: "center", gap: 12 },
+    disabled: { opacity: 0.45 },
     badge: {
       width: 32,
       height: 32,

@@ -4,10 +4,10 @@ import { useAppTheme } from "@/context/theme-context";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import {
-    daysUntil,
-    formatDisplayDate,
-    parseIsoDate,
-    toIsoDate,
+  daysUntil,
+  formatDisplayDate,
+  parseIsoDate,
+  toIsoDate,
 } from "@/utils/date";
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker from "@react-native-community/datetimepicker";
@@ -28,9 +28,11 @@ function relativeLabel(days: number): {
 export function NextRenewalDateSection({
   date,
   onChangeDate,
+  hint,
 }: {
   date: string;
   onChangeDate: (iso: string) => void;
+  hint?: string; // replaces "Set next payment", e.g. "1 week from today"
 }) {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
@@ -52,7 +54,9 @@ export function NextRenewalDateSection({
           <ThemedText style={styles.dateText}>
             {hasDate ? formatDisplayDate(date) : "Select a date"}
           </ThemedText>
-          <ThemedText style={styles.subtitle}>Set next payment</ThemedText>
+          <ThemedText style={styles.subtitle}>
+            {hint ?? "Set next payment"}
+          </ThemedText>
         </View>
 
         {relative && (

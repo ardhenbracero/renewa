@@ -15,6 +15,7 @@ import {
   cleanupUnusedMemberPhotos,
   removeMemberPhoto,
 } from "@/utils/member-photos";
+import { syncReminders } from "@/utils/notifications";
 import { computeSplit } from "@/utils/split";
 
 export function useMembers(subscriptionId: number, managerName: string) {
@@ -39,6 +40,7 @@ export function useMembers(subscriptionId: number, managerName: string) {
       }
       addMember(subscriptionId, name.trim(), false);
       refresh();
+      syncReminders(); // month-end unpaid reminder follows paid flags
     },
     [subscriptionId, managerName, refresh],
   );
@@ -53,6 +55,7 @@ export function useMembers(subscriptionId: number, managerName: string) {
       }
       cleanupUnusedMemberPhotos();
       refresh();
+      syncReminders(); // month-end unpaid reminder follows paid flags
     },
     [subscriptionId, refresh],
   );
@@ -61,6 +64,7 @@ export function useMembers(subscriptionId: number, managerName: string) {
     (member: Member) => {
       setMemberPaid(member.id, !member.paid);
       refresh();
+      syncReminders(); // month-end unpaid reminder follows paid flags
     },
     [refresh],
   );
@@ -86,6 +90,7 @@ export function useMembers(subscriptionId: number, managerName: string) {
       }
       resetPaidForSubscription(subscriptionId);
       refresh();
+      syncReminders(); // month-end unpaid reminder follows paid flags
     },
     [subscriptionId, refresh],
   );

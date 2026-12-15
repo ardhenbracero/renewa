@@ -13,6 +13,8 @@ function cycleSuffix(sub: Subscription) {
   switch (sub.billingCycle) {
     case "weekly":
       return "/week";
+    case "biweekly":
+      return "/2 weeks";
     case "monthly":
       return "/month";
     case "yearly":
@@ -104,7 +106,12 @@ const makeStyles = (c: ThemeColors) =>
     },
     nameRow: { flexDirection: "row", alignItems: "center", gap: 6 },
     name: { flexShrink: 1, fontSize: 15, fontWeight: "700", color: c.text },
-    autoDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: c.greenText },
+    autoDot: {
+      width: 6,
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: c.greenText,
+    },
     pill: {
       backgroundColor: c.amberSoft,
       paddingHorizontal: 7,

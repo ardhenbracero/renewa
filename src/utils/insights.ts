@@ -53,6 +53,7 @@ export function buildCategoryBreakdown(subs: Subscription[]) {
 export function buildCycleSummary(subs: Subscription[]) {
   const summary: Record<BillingCycle, { count: number; sum: number }> = {
     weekly: { count: 0, sum: 0 },
+    biweekly: { count: 0, sum: 0 },
     monthly: { count: 0, sum: 0 },
     yearly: { count: 0, sum: 0 },
     custom: { count: 0, sum: 0 },

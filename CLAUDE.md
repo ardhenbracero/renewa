@@ -112,7 +112,9 @@ The gradient (Vault total, Details hero, Priciest, Selected day, Pro, plan butto
 
 ## Data model
 
-`subscriptions` (camelCase columns): name, amount, currency, billingCycle (`weekly | monthly | yearly | custom`), customIntervalDays, category, notes, isTrial, trialConvertsAt, autoPay, startDate, nextRenewalDate, status, iconSlug, paymentMethod (`debit | credit | cash`, null on rows created before it was added; shown as "Not set"; labels/icons in `constants/payment-methods.ts`), createdAt.
+`subscriptions` (camelCase columns): name, amount, currency, billingCycle (`weekly | biweekly | monthly | yearly | custom`; `biweekly` = every 14 days, added in 1.4, shown as "2 Weeks" in the picker and "Every 2 weeks" on Details), customIntervalDays, category, notes, isTrial, trialConvertsAt, autoPay, startDate, nextRenewalDate, status, iconSlug, paymentMethod (`debit | credit | cash`, null on rows created before it was added; shown as "Not set"; labels/icons in `constants/payment-methods.ts`), createdAt, billingDay (1.4: day of month monthly/yearly plans land on, clamped to short months; null on older rows, which fall back to the stored date's day and get it filled on their next Renew or edit).
+
+Trials (1.4): the form saves `trialConvertsAt` = the next renewal date when "Free trial" is on. Use `isTrialActive(sub)` / `isTrialRenewal(sub, date)` from `dateLogic.ts`, never `sub.isTrial` alone: a trial whose end date has passed is a paid plan. Renew on a trial clears `isTrial`.
 
 `members` (snake_case columns): id, subscription_id, name, is_manager, paid, created_at. `members.ts` converts rows to the `Member` type with `toMember`.
 
@@ -133,10 +135,12 @@ Database rules:
 - **Two `daysUntil` functions exist.** `@/hooks/use-subscriptions` takes a `Date`; `@/utils/date` takes an ISO string. Check the import before calling.
 - `getUpcomingRenewalDate(sub)` rolls a stale `nextRenewalDate` forward to the next future occurrence. `getNextRenewalAfter(sub)` is one cycle past that (used by Renew).
 - `renewingSoon` in `useSubscriptions` is anything 7 days out **or overdue** (`<= 7`, including negatives).
+- Every cycle is computed from the stored `nextRenewalDate` with `addBillingCycles(..., billingDay)` (via `cycleAt` in `dateLogic.ts`), so Jan 31 -> Feb 28 -> Mar 31.
+- Add/Edit form: picking a billing frequency (or changing custom days) sets the next renewal date to one cycle from today and shows "1 week from today · tap to change"; picking a date manually ends that until the frequency changes again. Saving without touching the date keeps the stored `billingDay`.
 
 ## Money
 
-- `toMonthlyAmount(sub)` converts to a monthly equivalent (weekly x 4.345, yearly / 12). Vault total, Insights donut, and "priciest" all use it.
+- `toMonthlyAmount(sub)` converts to a monthly equivalent (weekly x 4.345, biweekly x 4.345 / 2, yearly / 12). Vault total, Insights donut, and "priciest" all use it.
 - Totals add amounts across currencies **without conversion**. A known limitation.
 - `constants/currencies.ts` is a curated list (29): 10 worldwide starters, then East, Southeast and South Asia, then the Middle East (OFW countries). **PHP must stay first** (default via `CURRENCIES[0]`). Subscriptions store only the code. Symbols and names come from `Intl` (same data as `formatCurrency`); currencies without a short symbol show their code (AED, CHF).
 - Family splits are computed at render time from the live price (`utils/split.ts`), never stored. Math is in cents; leftover cents go to the manager. The first member added also creates the manager's own row (name from onboarding, "You" if skipped), already marked paid. **Renew resets everyone except the manager to unpaid.**
@@ -173,7 +177,7 @@ Database rules:
 - Free trial and auto-pay are independent toggles. The Amount card shows one combined pill: "Trial - auto renew" (trial + auto-pay), "Free Trial" (trial, no auto-pay), or "Auto-Pay active".
 - Settings has a profile card, not an account screen. There is no email, Renewa ID, or security section, because there are no accounts. The badge reads "Local only", and "Personal Details" opens a sheet to edit the first name (`updateName` in `profile-context.tsx`).
 - Appearance options are labeled Light / Dark / Auto in the UI. "Auto" is stored as `"system"`.
-- Notifications are **local reminders only** (`expo-notifications`, no server, no push). One per active subscription at 9:00 AM the day before it renews; trials get "Your X trial ends tomorrow" wording. On by default; iOS asks permission the first time there is something to schedule. Toggle lives in Settings (`settings:reminders` in AsyncStorage). Fixed timing by decision: no per-subscription or time-of-day settings.
+- Notifications are **local reminders only** (`expo-notifications`, no server, no push). All at 9:00 AM: the day before each renewal; 7 days before for plans longer than a week (1.4, not weekly or custom <= 7 days; own toggle `settings:weekReminders`, on by default, greyed out when reminders are off); and on the last day of the month if any Family Sharing member on an active plan is unpaid (1.4, one combined reminder, covered by the main switch). Trials get "trial ends tomorrow / in a week" wording only for the renewal where the trial ends. On by default; iOS asks permission the first time there is something to schedule. Main toggle in Settings (`settings:reminders` in AsyncStorage). No per-subscription or time-of-day settings (by decision).
 - **Renewa Pro** (one-time ₱199, non-consumable) is built except the App Store connection. Free plan: up to `FREE_SUBSCRIPTION_LIMIT` (5) active subscriptions; Family Sharing (adding members) needs Pro. Nobody loses data: users above the limit keep and edit everything, existing members stay; only adding is gated (`usePro().canAddSubscription()`, `isPro`). Settings shows `PlanCard` + `FamilyPromoCard`; the paywall is the `/pro` modal (`?reason=limit|family`), with the Apple-required Restore Purchases. `PRO_ENABLED` in `constants/pro.ts` turns all of it off (everything unlocked, no Pro UI). 1.0.0 shipped with it `false` (tag `v1.0.0`); it is `true` from 1.1.
 - Purchases live only in `utils/purchases.ts`, using StoreKit via `expo-iap` (not RevenueCat: it sends purchase data off-device). Product `renewa.pro.lifetime` (non-consumable). `expo-iap` is `require`d lazily and **never in Expo Go** (no native module there, it would crash): in Expo Go, Unlock/Restore are simulated with an Alert. Real purchases need the EAS `development` build or TestFlight, with a sandbox Apple account. `pro-context.tsx` caches the unlock in AsyncStorage `pro:unlocked`, silently checks `hasProEntitlement()` on launch (reinstall, new phone, Ask to Buy approval), and exposes `price` (Apple's localized price, `PRO_PRICE_LABEL` until it loads); show `price`, never the constant. A user cancel shows nothing; store errors show an Alert. The privacy page (`docs/privacy.html`) has a "Renewa Pro purchases" section; keep it true.
 
@@ -181,14 +185,13 @@ Database rules:
 
 - All logic is in `utils/notifications.ts`. `syncReminders()` cancels and rebuilds every scheduled reminder from the database. It queues calls and skips the work when the computed plan is unchanged, so it is cheap to call often.
 - It is called from: `useSubscriptions` refresh, Save/Delete in `add-subscription.tsx`, Renew in `subscription-details.tsx`, and launch/foreground in `_layout.tsx`. **Any new code that changes subscription dates, status or price must call `syncReminders()`.**
-- iOS holds at most 64 pending local notifications, so only the soonest 60 are scheduled.
+- iOS holds at most 64 pending local notifications, so only the soonest 60 (of all kinds) are scheduled.
+- `use-members.ts` calls `syncReminders()` after every member change (add, remove, paid toggle, closeCycle) so the month-end unpaid reminder always names the right people.
 - iOS stores date triggers as countdowns, so `getAllScheduledNotificationsAsync` cannot tell you the fire time. Compute it from the plan instead when debugging.
-- Each reminder carries `data.subscriptionId`. Tapping a reminder just opens the app for now.
+- Each reminder carries `data.kind` (`day-before`, `week-before`, `unpaid-shares`) and, for renewals, `data.subscriptionId`. Tapping a reminder just opens the app for now.
 
 ## Known issues and TODO
 
-- Renew stores the clamped date, so after Jan 31 -> Feb 28 the next Renew gives Mar 28 (the original day-of-month is lost). Fixing it needs a stored billing-day column (data-model change: ask first).
-- `isTrial` only changes when the user edits it, so a subscription left marked as a trial keeps getting "trial ends" reminders each cycle.
 - Optional: open the subscription's Details when a reminder is tapped; store a payment record on Renew to turn the Insights outlook into real history; custom per-member split amounts; brand logos in the "See all" icon picker are hard to see in dark mode (planned redesign).
 
 ## Release checklist (App Store)

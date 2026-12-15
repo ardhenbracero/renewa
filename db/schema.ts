@@ -7,7 +7,9 @@ export type Member = {
   createdAt: string;
 };
 
-export type BillingCycle = "weekly" | "monthly" | "yearly" | "custom";
+// "biweekly" (every 2 weeks) was added in 1.4; the column is plain TEXT
+export type BillingCycle =
+  "weekly" | "biweekly" | "monthly" | "yearly" | "custom";
 
 export type SubscriptionStatus = "active" | "cancelled" | "archived";
 
@@ -31,6 +33,10 @@ export interface Subscription {
   createdAt: string;
   iconSlug: string | null;
   paymentMethod: PaymentMethod | null; // null for rows created before this field
+  // Day of month (1-31) monthly/yearly plans renew on, so a clamped date
+  // (Jan 31 -> Feb 28) can return to the 31st. Null on rows from before 1.4:
+  // the stored date's day is used instead.
+  billingDay: number | null;
 }
 
 // Shape used when creating a new subscription (no id/createdAt yet)

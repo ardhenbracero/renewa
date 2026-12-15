@@ -11,19 +11,24 @@ import { useThemedStyles } from "@/hooks/use-themed-styles";
 import {
   getReminderPermission,
   getRemindersEnabled,
+  getWeekBeforeEnabled,
   setRemindersEnabled,
+  setWeekBeforeEnabled,
   type ReminderPermission,
 } from "@/utils/notifications";
+import { hasFamilyData } from "@db/memberPayments";
 
 export function NotificationsCard() {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
   const [enabled, setEnabled] = useState(true);
+  const [weekBefore, setWeekBefore] = useState(true);
   const [permission, setPermission] =
     useState<ReminderPermission>("undetermined");
 
   const load = useCallback(() => {
     getRemindersEnabled().then(setEnabled);
+    getWeekBeforeEnabled().then(setWeekBefore);
     getReminderPermission().then(setPermission);
   }, []);
 
@@ -34,6 +39,11 @@ export function NotificationsCard() {
     setEnabled(value);
     await setRemindersEnabled(value); // may show the iOS permission prompt
     setPermission(await getReminderPermission());
+  }
+
+  function toggleWeekBefore(value: boolean) {
+    setWeekBefore(value);
+    setWeekBeforeEnabled(value);
   }
 
   const blocked = enabled && permission === "denied";
@@ -50,7 +60,9 @@ export function NotificationsCard() {
         </View>
         <View>
           <ThemedText style={styles.title}>Notifications</ThemedText>
-          <ThemedText style={styles.sub}>Get a heads-up before you pay</ThemedText>
+          <ThemedText style={styles.sub}>
+            Get a heads-up before you pay
+          </ThemedText>
         </View>
       </View>
 
@@ -62,7 +74,23 @@ export function NotificationsCard() {
           value={enabled}
           onValueChange={toggle}
         />
+        <View style={styles.divider} />
+        <ToggleRow
+          icon="calendar-outline"
+          label="A week before"
+          subtitle="Extra heads-up for monthly and yearly plans"
+          value={enabled && weekBefore}
+          onValueChange={toggleWeekBefore}
+          disabled={!enabled}
+        />
       </View>
+
+      {enabled && !blocked && hasFamilyData() && (
+        <ThemedText style={styles.hint}>
+          Family Sharing: on the last day of the month, you'll get a reminder if
+          anyone hasn't paid their share.
+        </ThemedText>
+      )}
 
       {blocked ? (
         <View style={styles.warning}>
@@ -114,7 +142,13 @@ const makeStyles = (c: ThemeColors) =>
       paddingHorizontal: 12,
       paddingVertical: 10,
     },
-    hint: { fontSize: 12, color: c.textTertiary, marginTop: 12 },
+    divider: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: c.border,
+      marginVertical: 10,
+      marginLeft: 44, // lines up with the labels, past the icon badge
+    },
+    hint: { fontSize: 12, color: c.textSecondary, marginTop: 12 },
     warning: {
       marginTop: 12,
       backgroundColor: c.amberSoft,

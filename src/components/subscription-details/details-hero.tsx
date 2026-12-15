@@ -4,7 +4,11 @@ import { ThemedText } from "@/components/themed-text";
 import { BRAND_GRADIENT, ON_BRAND, onBrand } from "@/constants/palette";
 import { daysUntil } from "@/hooks/use-subscriptions";
 import { formatCurrency } from "@/utils/format";
-import { getUpcomingRenewalDate, toMonthlyAmount } from "@db/dateLogic";
+import {
+  getUpcomingRenewalDate,
+  isTrialActive,
+  toMonthlyAmount,
+} from "@db/dateLogic";
 import type { Subscription } from "@db/schema";
 import { LinearGradient } from "expo-linear-gradient";
 import { StyleSheet, View } from "react-native";
@@ -13,6 +17,8 @@ function cycleSuffix(sub: Subscription) {
   switch (sub.billingCycle) {
     case "weekly":
       return "/ week";
+    case "biweekly":
+      return "/ 2 weeks";
     case "monthly":
       return "/ month";
     case "yearly":
@@ -71,7 +77,7 @@ export function DetailsHero({ sub }: { sub: Subscription }) {
                 <ThemedText style={styles.tagText}>Auto-pay</ThemedText>
               </View>
             )}
-            {sub.isTrial && (
+            {isTrialActive(sub) && (
               <View style={styles.tag}>
                 <ThemedText style={styles.tagText}>Free trial</ThemedText>
               </View>

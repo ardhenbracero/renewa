@@ -33,6 +33,8 @@ function cycleLabel(sub: Subscription) {
   switch (sub.billingCycle) {
     case "weekly":
       return "Weekly";
+    case "biweekly":
+      return "Every 2 weeks";
     case "monthly":
       return "Monthly";
     case "yearly":
@@ -92,7 +94,16 @@ export default function SubscriptionDetailsScreen() {
       sub.amount,
       sub.currency,
     );
-    updateSubscription(sub.id, { nextRenewalDate: toIsoDate(next) });
+    updateSubscription(sub.id, {
+      nextRenewalDate: toIsoDate(next),
+      // Rows from before 1.4 have no billing day: remember it now, before
+      // the stored date gets clamped (Jan 31 -> Feb 28 must come back to 31)
+      billingDay:
+        sub.billingDay ??
+        parseIsoDate(sub.nextRenewalDate.slice(0, 10)).getDate(),
+      // Renewing a trial means it converted: it's a paid plan from now on
+      ...(sub.isTrial ? { isTrial: false, trialConvertsAt: null } : {}),
+    });
     syncReminders(); // move the reminder to the new date
     load();
     setRenewed(true);

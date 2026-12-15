@@ -65,6 +65,21 @@ export function getAllSharedMembers(): (Member & {
   }));
 }
 
+// Members still marked unpaid on active subscriptions (month-end reminder)
+export function getUnpaidSharedMembers(): {
+  name: string;
+  subscriptionName: string;
+}[] {
+  return db
+    .getAllSync<{ name: string; subscription_name: string }>(
+      `SELECT m.name, s.name AS subscription_name
+     FROM members m JOIN subscriptions s ON s.id = m.subscription_id
+     WHERE m.is_manager = 0 AND m.paid = 0 AND s.status = 'active'
+     ORDER BY m.id`,
+    )
+    .map((r) => ({ name: r.name, subscriptionName: r.subscription_name }));
+}
+
 // Every distinct member name, across all subscriptions
 export function getAllMemberNames(): string[] {
   return db

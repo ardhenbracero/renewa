@@ -26,6 +26,8 @@ export function cycleLabel(cycle: string): string {
   switch (cycle) {
     case "weekly":
       return "/wk";
+    case "biweekly":
+      return "/2 wks";
     case "monthly":
       return "/mo";
     case "yearly":
