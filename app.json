@@ -2,7 +2,7 @@
   "expo": {
     "name": "Renewa",
     "slug": "renewa",
-    "version": "1.4.0",
+    "version": "1.5.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "renewa",
@@ -16,7 +16,13 @@
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-dark.png",
         "tinted": "./assets/images/icon-tinted.png"
-      }
+      },
+      "entitlements": {
+        "com.apple.security.application-groups": [
+          "group.com.ardhen.renewa"
+        ]
+      },
+      "appleTeamId": "YC8TJ7LZHG"
     },
     "android": {
       "adaptiveIcon": {
@@ -54,7 +60,8 @@
           "cameraPermission": false,
           "microphonePermission": false
         }
-      ]
+      ],
+      "@bacons/apple-targets"
     ],
     "experiments": {
       "typedRoutes": true,

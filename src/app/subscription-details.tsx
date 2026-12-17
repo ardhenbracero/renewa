@@ -144,7 +144,11 @@ export default function SubscriptionDetailsScreen() {
               styles.headerBtn,
               pressed && styles.pressed,
             ]}
-            onPress={() => router.back()}
+            // Opened from the widget on a cold start there is no screen
+            // underneath, so go to the Vault instead
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/")
+            }
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Back"

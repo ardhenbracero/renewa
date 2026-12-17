@@ -184,11 +184,23 @@ Database rules:
 ## Notifications (how it works)
 
 - All logic is in `utils/notifications.ts`. `syncReminders()` cancels and rebuilds every scheduled reminder from the database. It queues calls and skips the work when the computed plan is unchanged, so it is cheap to call often.
+- It also refreshes the widget snapshot (`syncWidget()`), even when reminders are off.
 - It is called from: `useSubscriptions` refresh, Save/Delete in `add-subscription.tsx`, Renew in `subscription-details.tsx`, and launch/foreground in `_layout.tsx`. **Any new code that changes subscription dates, status or price must call `syncReminders()`.**
 - iOS holds at most 64 pending local notifications, so only the soonest 60 (of all kinds) are scheduled.
 - `use-members.ts` calls `syncReminders()` after every member change (add, remove, paid toggle, closeCycle) so the month-end unpaid reminder always names the right people.
 - iOS stores date triggers as countdowns, so `getAllScheduledNotificationsAsync` cannot tell you the fire time. Compute it from the plan instead when debugging.
 - Each reminder carries `data.kind` (`day-before`, `week-before`, `unpaid-shares`) and, for renewals, `data.subscriptionId`. Tapping a reminder just opens the app for now.
+
+## Widget (1.4)
+
+- Home Screen **medium** widget ("Renews soon": up to 3 renewals from today to the end of **this month only**; when none are left it says "All done for <Month>" with the next one) on the left, a month calendar with service-color dots on the right, today in lime) and a **Lock Screen rectangular** widget (next renewal; price hidden while locked via `privacySensitive`). Free, not Pro. Designs: "Renewa widget concepts" canvas.
+- **Large** (same `RenewaWidget`, `.systemLarge`): total strip on the gradient (opens the Vault), bigger month calendar (opens Timeline), then up to 3 "Renews soon" rows with price and "N left in <Month>". Fills the large size; six-week months shrink the calendar rows.
+- **Small "Monthly total"** widget (`MonthlyTotalWidget`): a mini Vault card on `BRAND_GRADIENT` ("MONTHLY", "N active" pill, total per month, yearly). Uses the snapshot's `totals` (same math as the Vault: `toMonthlyAmount`, x12, no currency conversion, PHP format). Taps open the Vault.
+- Native SwiftUI in `targets/widget/` (`Data.swift` model + timeline, `Views.swift` UI), linked by the `@bacons/apple-targets` config plugin at prebuild (EAS). Bundle ID `com.ardhen.renewa.widget`, iOS 17+. Edit the Swift files directly; never commit the generated `ios/` folder.
+- Data: the widget can't read SQLite. `syncWidget()` in `utils/widget.ts` writes a JSON snapshot (renewals for this month + 2, amounts pre-formatted, `serviceColor`, initials) to App Group `group.com.ardhen.renewa`, key `widget:snapshot`, then reloads the widget. It runs inside `syncReminders()`, so the "call `syncReminders()` after changing subscriptions" rule covers it. Keep field names in sync with `Renewal` in `Data.swift`.
+- The widget computes "today" itself with a midnight timeline for 7 days, so it stays right without opening the app. Taps: a row opens `renewa://subscription-details?id=`, elsewhere `renewa://timeline`. Details' back button falls back to the Vault when opened cold.
+- Icons match `ServiceLogo`: round tile with the brand glyph, a color logo on white, letters, or initials. The widget can't draw SVG, so `node scripts/build-widget-logos.js` renders glyph/svg logos to `assets/widget-logos/<id>.png` (re-run after changing the catalog); `expo-target.config.js` adds every PNG to the widget as `logo_<id>`. `targets/widget/Assets.xcassets` is generated at prebuild (gitignored).
+- Not in Expo Go (skipped there, like purchases): test with the EAS development build.
 
 ## Known issues and TODO
 

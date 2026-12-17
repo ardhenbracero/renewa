@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 
 import { formatCurrency } from "@/utils/format";
+import { syncWidget } from "@/utils/widget";
 import {
   getNextRenewalAfter,
   getUpcomingRenewalDate,
@@ -214,6 +215,8 @@ export function syncReminders(): Promise<void> {
 }
 
 async function runSync() {
+  // The widget needs the same triggers as reminders, but not their switches
+  syncWidget();
   try {
     const enabled = await getRemindersEnabled();
     const weekBefore = enabled && (await getWeekBeforeEnabled());
