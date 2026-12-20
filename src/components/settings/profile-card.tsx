@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Image, Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import type { ThemeColors } from "@/constants/palette";
@@ -11,8 +11,10 @@ export function ProfileCard({
   name,
   subscriptionCount,
   onEditPress,
+  photoUri,
 }: {
   name: string;
+  photoUri?: string;
   subscriptionCount: number;
   onEditPress: () => void;
 }) {
@@ -27,9 +29,17 @@ export function ProfileCard({
     <View style={styles.card}>
       <View style={styles.top}>
         <View style={styles.avatarRing}>
-          <View style={styles.avatar}>
-            <ThemedText style={styles.avatarText}>{initials}</ThemedText>
-          </View>
+          {photoUri ? (
+            <Image
+              source={{ uri: photoUri }}
+              style={styles.avatar}
+              accessibilityLabel="Your photo"
+            />
+          ) : (
+            <View style={styles.avatar}>
+              <ThemedText style={styles.avatarText}>{initials}</ThemedText>
+            </View>
+          )}
         </View>
 
         <View style={{ flex: 1 }}>

@@ -7,6 +7,13 @@ import {
   useState,
 } from "react";
 
+import {
+  chooseProfilePhoto,
+  loadProfilePhoto,
+  profilePhotoUri,
+  removeProfilePhoto,
+} from "@/utils/profile-photo";
+
 const NAME_KEY = "profile:name";
 const ONBOARDED_KEY = "profile:onboarded";
 
@@ -16,6 +23,10 @@ type ProfileContextValue = {
   name: string;
   completeOnboarding: (name: string) => Promise<void>;
   updateName: (name: string) => Promise<void>;
+  // Your photo (Personal Details); also used on your Family Sharing row
+  photoUri: string | undefined;
+  choosePhoto: () => Promise<void>;
+  removePhoto: () => Promise<void>;
 };
 
 const ProfileContext = createContext<ProfileContextValue | null>(null);
@@ -24,6 +35,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   const [loaded, setLoaded] = useState(false);
   const [onboarded, setOnboarded] = useState(false);
   const [name, setName] = useState("");
+  const [photoFile, setPhotoFile] = useState<string | null>(null);
 
   useEffect(() => {
     (async () => {
@@ -34,6 +46,7 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         ]);
         setName(savedName ?? "");
         setOnboarded(savedFlag === "true");
+        setPhotoFile(await loadProfilePhoto());
       } catch (e) {
         console.warn("Failed to load profile", e);
       } finally {
@@ -66,6 +79,24 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
     setName(trimmed);
   }
 
+  async function choosePhoto() {
+    try {
+      const file = await chooseProfilePhoto(photoFile);
+      if (file) setPhotoFile(file);
+    } catch (e) {
+      console.warn("Failed to save profile photo", e);
+    }
+  }
+
+  async function removePhoto() {
+    try {
+      await removeProfilePhoto(photoFile);
+    } catch (e) {
+      console.warn("Failed to remove profile photo", e);
+    }
+    setPhotoFile(null);
+  }
+
   return (
     <ProfileContext.Provider
       value={{
@@ -74,6 +105,9 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
         name,
         completeOnboarding,
         updateName,
+        photoUri: photoFile ? profilePhotoUri(photoFile) : undefined,
+        choosePhoto,
+        removePhoto,
       }}
     >
       {children}

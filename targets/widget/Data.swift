@@ -35,10 +35,26 @@ struct Totals: Codable {
   let active: Int
 }
 
+// Payment History grid for this year (buildHistory in src/utils/widget.ts)
+struct HistoryPerson: Codable, Hashable {
+  let name: String
+  let initials: String
+  let color: String  // #RRGGBB, colorForName in the app
+  let months: [String]  // 12 entries: paid | unpaid | partial | pending | none
+}
+
+struct History: Codable {
+  let year: Int
+  let count: Int  // everyone tracked; `people` holds the first few
+  let unpaidNow: Int  // people who still owe a share this cycle
+  let people: [HistoryPerson]
+}
+
 struct Snapshot: Codable {
   let v: Int
   let totals: Totals?  // missing in snapshots from before the small widget
   let renewals: [Renewal]
+  let history: History?  // missing before the Payment History widget
 }
 
 func loadSnapshot() -> Snapshot? {

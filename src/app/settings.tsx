@@ -22,7 +22,8 @@ import { useThemedStyles } from "@/hooks/use-themed-styles";
 
 export default function SettingsScreen() {
   const styles = useThemedStyles(makeStyles);
-  const { name, updateName } = useProfile();
+  const { name, updateName, photoUri, choosePhoto, removePhoto } =
+    useProfile();
   const { subscriptions, refresh } = useSubscriptions();
   useFocusEffect(
     useCallback(() => {
@@ -47,6 +48,7 @@ export default function SettingsScreen() {
             <ProfileCard
               name={name}
               subscriptionCount={subscriptions.length}
+              photoUri={photoUri}
               onEditPress={() => setEditVisible(true)}
             />
 
@@ -66,6 +68,9 @@ export default function SettingsScreen() {
       <EditNameSheet
         visible={editVisible}
         currentName={name}
+        photoUri={photoUri}
+        onChoosePhoto={choosePhoto}
+        onRemovePhoto={removePhoto}
         onClose={() => setEditVisible(false)}
         onSave={(newName) => {
           updateName(newName);

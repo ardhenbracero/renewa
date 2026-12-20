@@ -10,6 +10,7 @@ import {
 import { InitialsAvatar } from "@/components/InitialsAvatar";
 import { ThemedText } from "@/components/themed-text";
 import type { ThemeColors } from "@/constants/palette";
+import { useProfile } from "@/context/profile-context";
 import { useTheme } from "@/hooks/use-theme";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { formatCurrency } from "@/utils/format";
@@ -92,6 +93,7 @@ export function FamilySharingSection({
 }) {
   const styles = useThemedStyles(makeStyles);
   const theme = useTheme();
+  const { photoUri: myPhotoUri } = useProfile();
   const split = computeSplit(total, members);
   const progress = total > 0 ? Math.min(split.collected / total, 1) : 0;
 
@@ -109,7 +111,7 @@ export function FamilySharingSection({
       : ["Cancel", "Choose Photo"];
     ActionSheetIOS.showActionSheetWithOptions(
       {
-        title: m.isManager ? "Your photo" : m.name,
+        title: m.name,
         message: "Shows on every plan this name is part of.",
         options,
         cancelButtonIndex: 0,
@@ -223,6 +225,16 @@ export function FamilySharingSection({
                 }
               >
                 {(() => {
+                  // Your own photo is set in Settings > Personal Details
+                  if (m.isManager) {
+                    return (
+                      <InitialsAvatar
+                        name={m.name}
+                        size={44}
+                        photoUri={myPhotoUri}
+                      />
+                    );
+                  }
                   const file = photos[photoKey(m.name)];
                   return (
                     <Pressable

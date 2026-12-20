@@ -6,5 +6,6 @@ struct RenewaWidgets: WidgetBundle {
   var body: some Widget {
     RenewaWidget()
     MonthlyTotalWidget()
+    PaymentHistoryWidget()
   }
 }

@@ -36,17 +36,24 @@ function deleteFileQuietly(file: string) {
   }
 }
 
-// Returns true when a new photo was saved for this name
-export async function chooseMemberPhoto(name: string): Promise<boolean> {
+// iOS photo picker with a square crop; null when cancelled.
+// Also used for your own photo (utils/profile-photo.ts).
+export async function pickSquarePhoto(): Promise<File | null> {
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ["images"],
     allowsEditing: true,
     aspect: [1, 1],
     quality: 0.6,
   });
-  if (result.canceled || !result.assets?.[0]) return false;
+  if (result.canceled || !result.assets?.[0]) return null;
+  return new File(result.assets[0].uri);
+}
 
-  const source = new File(result.assets[0].uri);
+// Returns true when a new photo was saved for this name
+export async function chooseMemberPhoto(name: string): Promise<boolean> {
+  const source = await pickSquarePhoto();
+  if (!source) return false;
+
   const ext = source.extension || ".jpg";
   const file = `${Date.now()}${ext}`; // new name each time: no stale image cache
   await source.copy(new File(photoDir(), file));

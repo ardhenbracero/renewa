@@ -93,7 +93,10 @@ export default function PaymentHistoryScreen() {
               styles.headerBtn,
               pressed && styles.pressed,
             ]}
-            onPress={() => router.back()}
+            // Opened from the widget on a cold start: nothing to go back to
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace("/")
+            }
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Back"

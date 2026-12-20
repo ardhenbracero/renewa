@@ -1,5 +1,8 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import {
+    ActionSheetIOS,
+    Image,
     KeyboardAvoidingView,
     Modal,
     Platform,
@@ -21,11 +24,17 @@ export function EditNameSheet({
   currentName,
   onClose,
   onSave,
+  photoUri,
+  onChoosePhoto,
+  onRemovePhoto,
 }: {
   visible: boolean;
   currentName: string;
   onClose: () => void;
   onSave: (name: string) => void;
+  photoUri?: string;
+  onChoosePhoto: () => void;
+  onRemovePhoto: () => void;
 }) {
   const theme = useTheme();
   const { scheme } = useAppTheme();
@@ -40,6 +49,26 @@ export function EditNameSheet({
 
   function submit() {
     if (canSave) onSave(name);
+  }
+
+  // Your photo is saved right away (not with Save), like member photos
+  function photoOptions() {
+    const options = photoUri
+      ? ["Cancel", "Choose Photo", "Remove Photo"]
+      : ["Cancel", "Choose Photo"];
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        title: "Your photo",
+        message: "Also shows as you in Family Sharing.",
+        options,
+        cancelButtonIndex: 0,
+        destructiveButtonIndex: photoUri ? 2 : undefined,
+      },
+      (i) => {
+        if (i === 1) onChoosePhoto();
+        if (i === 2 && photoUri) onRemovePhoto();
+      },
+    );
   }
 
   return (
@@ -59,15 +88,37 @@ export function EditNameSheet({
           <View style={styles.handle} />
           <ThemedText style={styles.title}>Personal details</ThemedText>
           <ThemedText style={styles.sub}>
-            Used for your greeting. Stays on this phone.
+            Used for your greeting and as you in Family Sharing. Stays on
+            this phone.
+          </ThemedText>
+
+          <Pressable
+            style={({ pressed }) => [
+              styles.photoWrap,
+              pressed && styles.pressed,
+            ]}
+            onPress={photoOptions}
+            accessibilityRole="button"
+            accessibilityLabel={photoUri ? "Change your photo" : "Add your photo"}
+          >
+            {photoUri ? (
+              <Image source={{ uri: photoUri }} style={styles.photo} />
+            ) : (
+              <View style={[styles.photo, styles.avatar]}>
+                <ThemedText style={styles.avatarText}>
+                  {getInitials(name) || "?"}
+                </ThemedText>
+              </View>
+            )}
+            <View style={styles.cameraBadge}>
+              <Ionicons name="camera" size={13} color={theme.onAccent} />
+            </View>
+          </Pressable>
+          <ThemedText style={styles.photoLabel}>
+            {photoUri ? "Change photo" : "Add photo"}
           </ThemedText>
 
           <View style={styles.inputRow}>
-            <View style={styles.avatar}>
-              <ThemedText style={styles.avatarText}>
-                {getInitials(name) || "?"}
-              </ThemedText>
-            </View>
             <TextInput
               style={styles.input}
               value={name}
@@ -127,21 +178,41 @@ const makeStyles = (c: ThemeColors) =>
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-      marginTop: 18,
+      marginTop: 16,
       backgroundColor: c.surfaceMuted,
       borderRadius: 16,
       paddingHorizontal: 14,
       height: 56,
     },
+    photoWrap: { alignSelf: "center", marginTop: 18 },
+    pressed: { opacity: 0.7 },
+    photo: { width: 76, height: 76, borderRadius: 38 },
     avatar: {
-      width: 34,
-      height: 34,
-      borderRadius: 17,
       backgroundColor: c.accent,
       alignItems: "center",
       justifyContent: "center",
     },
-    avatarText: { fontSize: 12, fontWeight: "800", color: c.onAccent },
+    avatarText: { fontSize: 24, fontWeight: "800", color: c.onAccent },
+    cameraBadge: {
+      position: "absolute",
+      right: -2,
+      bottom: -2,
+      width: 26,
+      height: 26,
+      borderRadius: 13,
+      backgroundColor: c.accent,
+      borderWidth: 2,
+      borderColor: c.surface,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    photoLabel: {
+      alignSelf: "center",
+      marginTop: 8,
+      fontSize: 13,
+      fontWeight: "600",
+      color: c.accentText,
+    },
     input: {
       flex: 1,
       fontSize: 16,

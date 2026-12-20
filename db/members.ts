@@ -80,6 +80,15 @@ export function getUnpaidSharedMembers(): {
     .map((r) => ({ name: r.name, subscriptionName: r.subscription_name }));
 }
 
+// Names saved on your own (manager) rows, oldest first
+export function getManagerNames(): string[] {
+  return db
+    .getAllSync<{ name: string }>(
+      "SELECT name FROM members WHERE is_manager = 1 GROUP BY name ORDER BY MIN(id)",
+    )
+    .map((r) => r.name);
+}
+
 // Every distinct member name, across all subscriptions
 export function getAllMemberNames(): string[] {
   return db
